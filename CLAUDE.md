@@ -8,8 +8,8 @@ ou documentos. Os commits usam o e-mail `noreply` do GitHub.
 
 ## Etapa atual
 
-**Etapa 0, prova de áudio:** código pronto; aguardando o teste manual no aparelho (`docs/roteiro-etapa-0.md`).
-O relatório desse teste define os modos de conexão. Não começar a etapa 1 sem o OK do usuário.
+**Etapa 0, prova de áudio:** publicada e testada no celular nos três modos (resultados abaixo). Falta o teste
+do cabo USB no Windows, que não impede a etapa 1. Não começar a etapa 1 sem o OK do usuário.
 
 ## Como trabalhar
 
@@ -47,6 +47,22 @@ O endereço é definitivo, porque os dados do navegador ficam presos a ele.
 - O Android pode abrir o microfone interno no lugar do USB sem avisar. Conferir pelo som, não só pelo nome.
 - Retorno do clique: correlação com o clique enviado e concordância de atraso entre os cliques. Serve também
   para calibrar a latência.
+
+### Resultados da prova no celular (Chrome 159, MINI-X, uma sessão)
+
+| | Cabo USB | Bluetooth | Só microfone |
+|---|---|---|---|
+| Cordas soltas reconhecidas | 6 de 6 | 6 de 6, pelo microfone | 6 de 6 |
+| Retorno do clique | interno, -4 dB, semelhança 0,99 | não volta | pelo alto-falante, -1 dB |
+| Ida e volta | 323,5 ms (variação de 1,6) | não mensurável | 312,8 ms (variação de 0,0) |
+
+- **USB:** a entrada ativa se chama "Padrão", mas é o cabo: não ouviu a voz e reconheceu as cordas.
+- **USB:** o som do app volta misturado à guitarra. Medir só com clique discreto ou sem acompanhamento.
+- **Bluetooth:** o início das notas não é cortado, o som não piora com o microfone aberto e o MINI-X toca fora
+  da guitarra.
+- O atraso informado pelo navegador (cerca de 20 ms) não inclui o Bluetooth nem serve como calibração.
+- **Não testado:** microfone a 1 metro (o roteiro pede 20 cm), detecção com acompanhamento tocando e se o
+  atraso se mantém entre sessões.
 
 ### Decisões para as próximas etapas
 
