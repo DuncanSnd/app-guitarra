@@ -1,0 +1,13 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.local
+*.log
+.claude/
+
+# Documento pessoal: fica só no computador, fora do repositório público.
+prompt-app-guitarra.md
+
+# Manuais de terceiros
+*.pdf
