@@ -1,6 +1,7 @@
 /** O que as telas de metrônomo e backing track lembram entre uma visita e outra. */
 
 import { HARMONY_TIMBRES } from '../audio/instruments';
+import { KITS, type Kit } from '../audio/recordings';
 import { TRACKS, type TimbreId, type Volumes } from '../music/events';
 import { clampBpm, defaultAccents, SUBDIVISION_NAMES, type Accent, type Subdivision } from '../music/metronome';
 import { findProgression, PROGRESSIONS } from '../music/progressions';
@@ -23,6 +24,7 @@ export interface BackingState {
   scaleId: string;
   /** `null` = o timbre da levada. */
   timbre: TimbreId | null;
+  kit: Kit;
   volumes: Volumes;
   position: number;
 }
@@ -46,6 +48,7 @@ export const initialBacking: BackingState = {
   minutes: 3,
   scaleId: first.scales[0]!,
   timbre: null,
+  kit: 'gravados',
   volumes: { bateria: 80, baixo: 80, harmonia: 80, metronomo: 0 },
   position: 1,
 };
@@ -100,6 +103,7 @@ export function parseBacking(text: string | null): BackingState {
     minutes: oneOf(raw.minutes, MINUTES, initialBacking.minutes),
     scaleId: oneOf(raw.scaleId, progression.scales, progression.scales[0]!),
     timbre: oneOf<TimbreId | null>(raw.timbre, HARMONY_TIMBRES, null),
+    kit: oneOf(raw.kit, KITS, initialBacking.kit),
     volumes: Object.fromEntries(
       TRACKS.map((track) => [track, volume(volumes[track], initialBacking.volumes[track])]),
     ) as Volumes,

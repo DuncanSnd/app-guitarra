@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { HARMONY_TIMBRES, TIMBRES } from '../audio/instruments';
 import { STANDARD_TUNING } from '../audio/note';
+import type { Kit } from '../audio/recordings';
 import { loadState } from '../explorer/state';
 import { Fretboard } from '../fretboard/Fretboard';
 import { Legend } from '../fretboard/Legend';
@@ -56,7 +57,12 @@ export function BackingPage() {
     });
     setSong(next);
     window.scrollTo(0, 0);
-    void band.start({ source: (bar) => songBar(next, bar), bpm: state.bpm, sounds: songSounds(next) });
+    void band.start({
+      source: (bar) => songBar(next, bar),
+      bpm: state.bpm,
+      sounds: songSounds(next),
+      kit: state.kit,
+    });
   };
 
   const playing = band.status !== 'parado' && song !== null;
@@ -167,6 +173,7 @@ export function BackingPage() {
             {band.error}
           </p>
         )}
+        {band.fellBack && <p role="status">Os sons gravados não carregaram. Tocando com os sintetizados.</p>}
         <details>
           <summary>Volumes e legenda</summary>
           {mixer}
@@ -282,6 +289,13 @@ export function BackingPage() {
               {TIMBRES[id].name}
             </option>
           ))}
+        </select>
+      </label>
+      <label className="field">
+        Sons
+        <select value={state.kit} onChange={(event) => change({ kit: event.target.value as Kit })}>
+          <option value="gravados">Gravados</option>
+          <option value="sintetizados">Sintetizados</option>
         </select>
       </label>
       <section>

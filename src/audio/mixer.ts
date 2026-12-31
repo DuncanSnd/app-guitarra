@@ -10,6 +10,12 @@ import { renderRoom } from './synth/room';
 const COUNT_VOLUME = 80; // a contagem soa mesmo com o metrônomo em zero
 const RELEASE_SECONDS = 0.03;
 
+/** Som pronto para tocar e quanto mudar a sua altura. */
+export interface Voice {
+  buffer: AudioBuffer;
+  semitones: number;
+}
+
 export function createRoom(context: BaseAudioContext): AudioBuffer {
   const sides = renderRoom(context.sampleRate);
   const buffer = context.createBuffer(2, sides[0].length, context.sampleRate);
@@ -68,10 +74,11 @@ export class Mixer {
     }
   }
 
-  play(buffer: AudioBuffer, event: BandEvent, start: number, secondsPerBeat: number): void {
+  play({ buffer, semitones }: Voice, event: BandEvent, start: number, secondsPerBeat: number): void {
     const { context } = this;
     const node = context.createBufferSource();
     node.buffer = buffer;
+    if (semitones) node.playbackRate.value = 2 ** (semitones / 12);
     const gain = context.createGain();
     gain.gain.value = event.velocity * levelOf(event.sound);
     let last: AudioNode = node;

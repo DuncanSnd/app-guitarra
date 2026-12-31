@@ -12,7 +12,8 @@ ou documentos. Os commits usam o e-mail `noreply` do GitHub.
 foram considerados artificiais (sobretudo harmonia e caixa) e o rock, pouco rock. A síntese e a levada de rock
 foram refeitas e aguardam nova escuta (`docs/roteiro-etapa-2.md`). Não começar a etapa 3 sem o OK do usuário.
 
-Sons gravados: opções e licenças em `docs/fontes-de-som.md`. **Não baixar nada sem aprovação.**
+Depois disso, o usuário aprovou baixar seis sons gravados, todos CC0 (`docs/fontes-de-som.md`). Eles são o padrão,
+e a síntese ficou como opção para comparar e como reserva. **Não baixar outros sem nova aprovação.**
 
 Etapa 1 aprovada: o braço e a digitação ficam como estão.
 
@@ -47,6 +48,7 @@ O endereço é definitivo, porque os dados do navegador ficam presos a ele.
   sintetizados em `synth/` (puro).
 - `src/music/`: módulo puro. `scheduler` (relógio), `metronome`, `progressions` (em graus), `styles` (levadas em
   grade), `arrange` (eventos por compasso).
+- `tools/`: preparo dos sons gravados, fora do app.
 - `src/play/`: telas `#metronomo` e `#backing`. `src/ui/`: controles comuns.
 - `src/theory/`: módulo puro. `notes` (grafia e intervalos), `catalog` (fórmulas), `positions` (casas e
   digitação), `layers` (escala + acorde do momento).
@@ -90,8 +92,15 @@ O endereço é definitivo, porque os dados do navegador ficam presos a ele.
 - Pausar suspende o `AudioContext`: nada se desloca ao continuar.
 - A duração vira voltas inteiras da progressão, mais contagem e um compasso final. A sessão da etapa 3 precisa
   descontar isso para o bloco caber no tempo.
-- Todos os sons são sintetizados. A primeira versão de cada um fica pronta antes de tocar; as outras, durante a
-  música. Elas se alternam para a repetição não soar como máquina. Nenhum sample foi baixado.
+- Gravações em `public/sons/` (Ogg Opus, 1,75 MB), geradas por `tools/preparar-sons.mjs` a partir dos originais, que
+  não são versionados. `recordings.json` é a lista. Carregam só as notas da música. A offline da etapa 3 precisa
+  guardá-las.
+- Se uma gravação não carrega, **todos** os sons viram síntese e a tela avisa: a banda não mistura os dois. Piano
+  elétrico, órgão, baquetas e cliques são sempre sintetizados.
+- Cada gravação foi nivelada pelo timbre sintetizado equivalente: `CHANNEL_GAINS` e `level` valem para os dois.
+- Afinação de som distorcido: medir pela mediana dos harmônicos. O fundamental oscila até 46 cents.
+- Na síntese, a primeira versão de cada som fica pronta antes de tocar; as outras, durante a música. As versões se
+  alternam para a repetição não soar como máquina.
 - Cordas por modelo físico (Karplus-Strong). Na distorção, as notas são somadas **antes** de distorcer: por isso
   um som é um power chord inteiro. Ele não tem terça; uma guitarra limpa ao fundo diz se o acorde é maior ou menor.
 - As folgas de tempo são só para trás e pequenas (menos de 5 ms na bateria). Metrônomo e contagem são exatos.

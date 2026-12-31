@@ -13,6 +13,7 @@ test('recupera o que foi salvo', () => {
     minutes: 0,
     scaleId: 'pent-menor',
     timbre: 'piano',
+    kit: 'sintetizados',
     volumes: { bateria: 10, baixo: 20, harmonia: 0, metronomo: 100 },
     position: 4,
   };

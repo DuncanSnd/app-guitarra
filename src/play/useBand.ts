@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Band } from '../audio/band';
+import type { Kit } from '../audio/recordings';
 import type { BandEvent, Sound, Volumes } from '../music/events';
 import type { BarSource, Place } from '../music/scheduler';
 import { useWakeLock } from '../ui/useWakeLock';
@@ -10,12 +11,16 @@ interface StartRequest {
   source: BarSource<BandEvent>;
   bpm: number;
   sounds: readonly Sound[];
+  /** Sem isso, tudo é sintetizado. */
+  kit?: Kit;
 }
 
 /** Liga uma tela à banda: um só som por vez, que para ao sair da tela. */
 export function useBand(volumes: Volumes) {
   const [status, setStatus] = useState<PlayStatus>('parado');
   const [error, setError] = useState<string | null>(null);
+  /** As gravações não carregaram e a síntese entrou no lugar. */
+  const [fellBack, setFellBack] = useState(false);
   /** Compasso e tempo inteiros, para a tela só redesenhar quando algo muda. */
   const [place, setPlace] = useState<Place | null>(null);
   const bandRef = useRef<Promise<Band> | null>(null);
@@ -62,10 +67,11 @@ export function useBand(volumes: Volumes) {
   }, []);
 
   const start = useCallback(
-    async ({ source, bpm, sounds }: StartRequest): Promise<void> => {
+    async ({ source, bpm, sounds, kit }: StartRequest): Promise<void> => {
       const order = ++orderRef.current;
       setStatus('preparando');
       setError(null);
+      setFellBack(false);
       setPlace(null);
       try {
         bandRef.current ??= Band.create();
@@ -73,8 +79,9 @@ export function useBand(volumes: Volumes) {
         readyRef.current = band;
         band.onInterrupted = () => setStatus('pausado');
         band.setVolumes(volumesRef.current);
-        await band.prepare(sounds);
+        const used = await band.prepare(sounds, kit);
         if (order !== orderRef.current) return; // parou ou saiu da tela enquanto preparava
+        setFellBack(kit !== undefined && used !== kit);
         await band.start(source, bpm, stop);
         if (order !== orderRef.current) return band.stop();
         setStatus('tocando');
@@ -106,5 +113,5 @@ export function useBand(volumes: Volumes) {
 
   const setBpm = useCallback((bpm: number): void => readyRef.current?.setBpm(bpm), []);
 
-  return { status, error, place, start, stop, pause, resume, setBpm };
+  return { status, error, fellBack, place, start, stop, pause, resume, setBpm };
 }

@@ -1,18 +1,27 @@
-# Sons gravados: opções para aprovar
+# Sons gravados: fontes e licenças
 
-Nada desta lista foi baixado. Hoje, todos os timbres são sintetizados pelo app. Licenças e tamanhos lidos nas
-páginas originais em 31/12/2026.
+Baixados em 31/12/2026, com aprovação do usuário. Todos são **CC0** (domínio público): permitem usar, cortar e
+publicar sem obrigação de crédito. A licença foi conferida na página e no arquivo que acompanha cada download.
 
-**CC0** é domínio público: permite usar, cortar e publicar no repositório, sem obrigação de crédito.
+| Som no app | Fonte | Arquivo original |
+|---|---|---|
+| Bumbo, caixa, aro, tambores, chimbal e prato | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums), Versilian Studios e Karoryfer Samples | 69 arquivos FLAC avulsos, 21 MB |
+| Guitarra com distorção | [FreePats, FSBS Electric Guitar Distorted #2](https://freepats.zenvoid.org/ElectricGuitar/distorted-electric-guitar.html) | EGuitarFSBS-dist2-SFZ+FLAC-20220911, 129 MB |
+| Guitarra limpa | [FreePats, FSBS Electric Guitar Clean #1](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html) | EGuitarFSBS-clean-bridge-small-SFZ+FLAC-20260807, 3,0 MB |
+| Violão de náilon | [FreePats, Spanish classical guitar](https://freepats.zenvoid.org/Guitar/acoustic-guitar.html) | SpanishClassicalGuitar-SFZ+FLAC-20190618, 4,5 MB |
+| Piano | [FreePats, Upright Piano KW](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) | UprightPianoKW-small-SFZ+FLAC-20190703, 2,9 MB |
+| Baixo | [FreePats, Bass Guitar YR](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html) | FingerBassYR-SFZ+FLAC-20190930, 3,1 MB |
 
-| Som | Fonte | Licença | Tamanho do arquivo |
-|---|---|---|---|
-| Bateria acústica | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) (kit de jazz contemporâneo) | CC0 | 1,4 GB no total, em arquivos avulsos: baixaria só as peças usadas |
-| Guitarra com distorção | [FreePats, Distorted #2](https://freepats.zenvoid.org/ElectricGuitar/distorted-electric-guitar.html) | CC0 | 129 MB |
-| Guitarra limpa | [FreePats, Clean #1, versão pequena](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html) | CC0 | 3,0 MB |
-| Violão de náilon | [FreePats, Spanish classical guitar](https://freepats.zenvoid.org/Guitar/acoustic-guitar.html) | CC0 | 4,5 MB |
-| Piano | [FreePats, Upright Piano KW, versão pequena](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) | CC0 | 2,9 MB |
-| Baixo | [FreePats, Bass Guitar YR, com os dedos](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html) | CC0 | 3,1 MB |
+## O que foi feito com eles
+
+`tools/preparar-sons.mjs` corta, afina, nivela e comprime. O resultado, em `public/sons/`, tem 1,75 MB. Os
+originais não ficam no repositório.
+
+- **Power chords:** três notas gravadas (fundamental, quinta e oitava) somadas e saturadas juntas.
+- **Notas abafadas:** não havia gravação. São a nota normal com a queda e o som escuro da palma da mão.
+- **Bateria:** mistura de dois a quatro microfones. É um kit de jazz: bumbo, caixa e tambores foram descidos um
+  semitom, e bumbo e caixa, levemente saturados.
+- **Baixo:** gravado até o Eb. As notas acima disso usam essa última, acelerada.
 
 ## Descartados
 
@@ -21,9 +30,3 @@ páginas originais em 31/12/2026.
 - **MuldjordKit** (bateria, 157 MB): boa alternativa para o rock, mas a licença CC BY 4.0 exige crédito.
 - **jRhodes3d** (piano elétrico): os samples proíbem uso comercial.
 - **Violão de aço do FreePats**: licença GPL, com condições para redistribuir.
-
-## Como entrariam no app
-
-- Só as notas necessárias, cortadas e comprimidas. O app ficaria maior e o primeiro uso, mais demorado.
-- A síntese continuaria como reserva para o que não tiver gravação.
-- Fonte e licença de cada som ficariam registradas neste arquivo.

@@ -6,12 +6,15 @@
 import type { BandEvent, Sound, Volumes } from '../music/events';
 import { Scheduler, type BarSource, type Place, type Scheduled } from '../music/scheduler';
 import { renderSound, soundKey, variantsOf } from './instruments';
-import { createLimiter, createRoom, Mixer } from './mixer';
+import { createLimiter, createRoom, Mixer, type Voice } from './mixer';
+import { recordingsOf, type Kit } from './recordings';
 
 const WAKE_MS = 40;
 const AHEAD_SECONDS = 0.3;
 /** Com a página escondida, o navegador só acorda uma vez por segundo. */
 const AHEAD_HIDDEN_SECONDS = 2.5;
+/** Rede lenta: melhor tocar com a síntese do que esperar. */
+const LOAD_TIMEOUT_MS = 10_000;
 
 interface Session {
   scheduler: Scheduler<BandEvent>;
@@ -22,7 +25,9 @@ interface Session {
 
 export class Band {
   /** Cada som tem uma ou mais versões, tocadas em rodízio. */
-  private readonly buffers = new Map<string, AudioBuffer[]>();
+  private readonly voices = new Map<string, Voice[]>();
+  private readonly files = new Map<string, Promise<AudioBuffer>>();
+  private kit: Kit = 'sintetizados';
   private readonly turns = new Map<string, number>();
   private readonly output: AudioNode;
   private readonly room: AudioBuffer;
@@ -54,17 +59,30 @@ export class Band {
     if (this.context.state !== 'closed') await this.context.close();
   }
 
-  /** Sintetiza a primeira versão de cada som, cedendo a vez à tela entre um e outro. */
-  async prepare(sounds: readonly Sound[]): Promise<void> {
+  /**
+   * Deixa cada som pronto para começar: carrega as gravações e sintetiza a primeira versão do que
+   * não tem gravação, cedendo a vez à tela. Devolve o conjunto usado: se uma gravação falhar, todos
+   * os sons são sintetizados, para a banda não misturar os dois.
+   */
+  async prepare(sounds: readonly Sound[], kit: Kit = 'sintetizados'): Promise<Kit> {
+    this.kit = kit;
+    if (kit === 'gravados') {
+      try {
+        await Promise.all(sounds.map((sound) => this.loadRecordings(sound)));
+      } catch {
+        this.kit = 'sintetizados';
+      }
+    }
     let yielded = performance.now();
     for (const sound of sounds) {
-      if (this.buffers.has(soundKey(sound))) continue;
+      if (this.voices.has(this.keyOf(sound))) continue;
       this.renderNext(sound);
       if (performance.now() - yielded > 30) {
         await new Promise((resolve) => setTimeout(resolve));
         yielded = performance.now();
       }
     }
+    return this.kit;
   }
 
   /** As outras versões ficam prontas com a música já tocando, uma por vez, para começar logo. */
@@ -125,22 +143,54 @@ export class Band {
     return this.session?.scheduler.place(this.context.currentTime - latency) ?? null;
   }
 
+  private keyOf(sound: Sound): string {
+    const recorded = this.kit === 'gravados' && recordingsOf(sound).length > 0;
+    return `${recorded ? 'gravado' : 'sintese'}:${soundKey(sound)}`;
+  }
+
+  private async loadRecordings(sound: Sound): Promise<void> {
+    const key = this.keyOf(sound);
+    const recordings = recordingsOf(sound);
+    if (recordings.length === 0 || this.voices.has(key)) return;
+    const voices = await Promise.all(
+      recordings.map(async ({ file, semitones }) => ({ buffer: await this.loadFile(file), semitones })),
+    );
+    this.voices.set(key, voices);
+  }
+
+  /** Várias notas usam o mesmo arquivo: cada um é baixado uma vez. Falha não fica guardada. */
+  private loadFile(file: string): Promise<AudioBuffer> {
+    let loading = this.files.get(file);
+    if (!loading) {
+      loading = (async () => {
+        const response = await fetch(`${import.meta.env.BASE_URL}sons/${file}`, {
+          signal: AbortSignal.timeout(LOAD_TIMEOUT_MS),
+        });
+        if (!response.ok) throw new Error(`${file}: ${response.status}`);
+        return this.context.decodeAudioData(await response.arrayBuffer());
+      })();
+      this.files.set(file, loading);
+      loading.catch(() => this.files.delete(file));
+    }
+    return loading;
+  }
+
   /** Sintetiza a próxima versão que falta; `false` quando o som está completo. */
   private renderNext(sound: Sound): boolean {
-    const key = soundKey(sound);
-    const ready = this.buffers.get(key) ?? [];
-    if (ready.length >= variantsOf(sound)) return false;
+    const key = this.keyOf(sound);
+    const ready = this.voices.get(key) ?? [];
+    if (key.startsWith('gravado') || ready.length >= variantsOf(sound)) return false;
     const samples = renderSound(sound, this.context.sampleRate, ready.length);
     const buffer = this.context.createBuffer(1, samples.length, this.context.sampleRate);
     buffer.getChannelData(0).set(samples);
-    this.buffers.set(key, [...ready, buffer]);
+    this.voices.set(key, [...ready, { buffer, semitones: 0 }]);
     return true;
   }
 
-  private bufferOf(sound: Sound): AudioBuffer {
-    const key = soundKey(sound);
-    if (!this.buffers.has(key)) this.renderNext(sound);
-    const versions = this.buffers.get(key)!;
+  private voiceOf(sound: Sound): Voice {
+    const key = this.keyOf(sound);
+    if (!this.voices.has(key)) this.renderNext(sound);
+    const versions = this.voices.get(key)!;
     const turn = this.turns.get(key) ?? 0;
     this.turns.set(key, turn + 1);
     return versions[turn % versions.length]!;
@@ -161,6 +211,6 @@ export class Band {
 
   private schedule({ mixer }: Session, { time, event, secondsPerBeat }: Scheduled<BandEvent>): void {
     const start = Math.max(time + (event.delay ?? 0), this.context.currentTime);
-    mixer.play(this.bufferOf(event.sound), event, start, secondsPerBeat);
+    mixer.play(this.voiceOf(event.sound), event, start, secondsPerBeat);
   }
 }

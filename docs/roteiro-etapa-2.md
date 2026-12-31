@@ -5,7 +5,9 @@ o MINI-X ligado por Bluetooth e o fone nele.
 
 ## Segunda escuta: timbres novos
 
-A tela não mudou. Compare só o som. Se a página estava aberta, recarregue antes.
+Se a página estava aberta, recarregue antes. A única novidade na tela é o seletor **Sons**, antes dos volumes:
+"Gravados" (padrão) ou "Sintetizados". Ouça cada item nos dois e anote qual prefere. Piano elétrico e órgão são
+sintetizados nos dois casos.
 
 1. **Rock:** escolha Am – F – G e ajuste para 116 BPM (o app pode lembrar o BPM antigo). Agora são duas guitarras
    com distorção, uma de cada lado. Soa como rock? Elas cobrem a sua guitarra?
@@ -14,8 +16,7 @@ A tela não mudou. Compare só o som. Se a página estava aberta, recarregue ant
    a cada um.
 4. No rock, troque o "Timbre da harmonia" para "Guitarra limpa" e compare.
 5. Repare em falhas ou estalos, porque o som ficou mais pesado para o celular.
-
-Se algum ainda soar artificial, a saída são sons gravados: veja as [opções](fontes-de-som.md).
+6. Repare quanto tempo leva entre tocar em "Começar" e a contagem, na primeira vez.
 
 As duas partes abaixo são do primeiro teste e não precisam ser repetidas.
 
