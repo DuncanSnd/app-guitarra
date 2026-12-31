@@ -8,8 +8,11 @@ ou documentos. Os commits usam o e-mail `noreply` do GitHub.
 
 ## Etapa atual
 
-**Etapa 0, prova de áudio:** publicada e testada no celular nos três modos (resultados abaixo). Falta o teste
-do cabo USB no Windows, que não impede a etapa 1. Não começar a etapa 1 sem o OK do usuário.
+**Etapa 1, teoria e braço:** código pronto; aguardando o teste manual (`docs/roteiro-etapa-1.md`). Não começar
+a etapa 2 sem o OK do usuário.
+
+Etapa 0 concluída no celular, com os três modos de conexão aprovados. Falta o teste do cabo USB no Windows
+(`docs/roteiro-etapa-0.md`), que só é necessário antes da etapa 5.
 
 ## Como trabalhar
 
@@ -24,6 +27,7 @@ do cabo USB no Windows, que não impede a etapa 1. Não começar a etapa 1 sem o
 | `npm run dev` | desenvolvimento em `http://localhost:5173/app-guitarra/` |
 | `npm test` | testes de unidade (Vitest) |
 | `npm run test:browser` | testes no Chrome instalado, com microfone simulado (Playwright) |
+| `E2E_SERVER=1` | variável para o Playwright usar um `npm run preview` já aberto |
 | `npm run build` | tipos e versão de produção em `dist/` |
 
 Publicação: cada push em `main` roda os testes e publica em `https://duncansnd.github.io/app-guitarra/`.
@@ -34,6 +38,10 @@ O endereço é definitivo, porque os dados do navegador ficam presos a ele.
 - TypeScript, React, Vite, Vitest e Playwright. Sem servidor, login, API paga ou rastreamento.
 - `src/audio/`: `pitch`, `note`, `level`, `echo` e `stableNote` são módulos puros. `capture.worklet` roda
   na linha de áudio. `engine` é o único arquivo que fala com o Web Audio e o microfone.
+- `src/theory/`: módulo puro. `notes` (grafia e intervalos), `catalog` (fórmulas), `positions` (casas e
+  digitação), `layers` (escala + acorde do momento).
+- `src/fretboard/`: desenho do braço em SVG, sem regra musical. `src/explorer/`: tela inicial atual.
+- `src/App.tsx`: rotas por `#`, porque o GitHub Pages serve um só HTML. `#prova` abre a prova de áudio.
 - `src/proof/`: página da etapa 0. `report.ts` guarda as regras de conclusão, sem interface.
 - Identificadores em inglês; comentários e interface em português.
 
@@ -63,6 +71,15 @@ O endereço é definitivo, porque os dados do navegador ficam presos a ele.
 - O atraso informado pelo navegador (cerca de 20 ms) não inclui o Bluetooth nem serve como calibração.
 - **Não testado:** microfone a 1 metro (o roteiro pede 20 cm), detecção com acompanhamento tocando e se o
   atraso se mantém entre sessões.
+
+### Decisões de teoria
+
+- Cada grau usa a sua própria letra. A tônica entre C#/Db etc. é a que gera menos acidentes na fórmula.
+- As 5 posições partem da pentatônica com duas notas por corda. Cada nota extra fica na corda da vizinha que
+  está a um semitom. A posição 1 começa na tônica, na 6ª corda; a forma do CAGED é a do acorde da tônica.
+- Arpejos usam a mão da escala de origem (`host`). Acordes simétricos (dim7, aum) não têm posição: só braço todo.
+- Se a posição não cabe nas primeiras casas, aparece 12 casas acima.
+- Símbolos: quadrado = tônica; círculo = escala; losango = nota do acorde fora da escala.
 
 ### Decisões para as próximas etapas
 

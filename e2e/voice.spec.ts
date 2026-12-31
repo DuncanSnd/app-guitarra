@@ -6,7 +6,7 @@ const path = writeWav('voz', quietThenLoud(0.05), 44100);
 test.use({ launchOptions: { args: fakeMicrophone(path) } });
 
 test('reprova o cabo USB quando a entrada é o microfone interno', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./#prova');
   await page.getByRole('button', { name: 'Abrir entrada' }).click();
   const step = page.getByTestId('passo-voice');
   await step.getByRole('button', { name: /Começar/ }).click();

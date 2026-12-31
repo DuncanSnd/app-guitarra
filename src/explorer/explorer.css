@@ -1,0 +1,253 @@
+a {
+  color: var(--text);
+}
+
+.back {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 0;
+}
+
+.back a,
+.explorer footer a {
+  display: inline-block;
+  padding: 0.6rem 0;
+}
+
+.explorer {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 60rem;
+}
+
+/* Sem isto, o braço inteiro alargaria a página em vez de rolar. */
+.explorer > * {
+  min-width: 0;
+}
+
+.formula {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.9rem;
+  margin-top: 0.35rem;
+  font-size: 1.25rem;
+}
+
+.formula b {
+  color: var(--text);
+}
+
+.board {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.board > * {
+  min-width: 0;
+}
+
+.fretboard {
+  margin: 0 -0.5rem;
+}
+
+.fretboard-whole {
+  overflow-x: auto;
+}
+
+.fretboard svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.fretboard:not(.fretboard-whole) svg {
+  max-height: 80dvh; /* celular deitado: o braço cabe inteiro */
+}
+
+.fb-wood {
+  fill: #2a211c;
+}
+
+.fb-inlay {
+  fill: #6b5c50;
+}
+
+.fb-fret {
+  stroke: #8b949b;
+  stroke-width: 2;
+}
+
+.fb-nut {
+  stroke: #f1ead9;
+  stroke-width: 7;
+}
+
+.fb-string {
+  stroke: #c3b69c;
+}
+
+.fb-number,
+.fb-open {
+  fill: var(--muted);
+  font-size: 20px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.fb-open {
+  font-size: 17px;
+}
+
+.fb-cell {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.fb-cell:focus {
+  outline: none;
+}
+
+.fb-cell:focus-visible > rect {
+  stroke: var(--warn);
+  stroke-width: 3;
+}
+
+.fb-active {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 3;
+}
+
+.fb-mark {
+  --fill: #dfe7ec;
+  --ink: #10151a;
+}
+
+.fb-tonica {
+  --fill: var(--warn);
+}
+
+.fb-acorde,
+.fb-fora {
+  --fill: var(--ok);
+}
+
+.fb-mark > :first-child {
+  fill: var(--fill);
+  stroke: var(--fill);
+  stroke-width: 3;
+}
+
+.fb-mark text {
+  fill: var(--ink);
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.fb-hollow > :first-child,
+.fb-fora > :first-child {
+  fill: #10151a;
+}
+
+.fb-hollow text,
+.fb-fora text {
+  fill: var(--fill);
+}
+
+.touched {
+  min-height: 2.9em;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr 4.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.stepper p {
+  display: grid;
+}
+
+.stepper strong {
+  font-size: 1.25rem;
+}
+
+.stepper span,
+.choice > span {
+  color: var(--muted);
+}
+
+.choice {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.segments,
+.tonics {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.tonics {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.segments button,
+.tonics button {
+  padding: 0.4rem 0.2rem;
+  line-height: 1.15;
+}
+
+.segments button[aria-pressed='true'],
+.tonics button[aria-pressed='true'] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--ground);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  cursor: pointer;
+}
+
+.toggle input {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  accent-color: var(--warn);
+}
+
+.overlay {
+  display: grid;
+  gap: 1rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.legend svg {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+}

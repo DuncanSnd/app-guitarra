@@ -12,9 +12,12 @@ export default defineConfig({
     channel: 'chrome',
     viewport: { width: 412, height: 891 },
   },
-  webServer: {
-    command: 'npm run build && npm run preview',
-    url: 'http://localhost:4173/app-guitarra/',
-    reuseExistingServer: false,
-  },
+  // Com E2E_SERVER=1, usa um servidor já aberto: permite rodar grupos de testes ao mesmo tempo.
+  webServer: process.env.E2E_SERVER
+    ? undefined
+    : {
+        command: 'npm run build && npm run preview',
+        url: 'http://localhost:4173/app-guitarra/',
+        reuseExistingServer: false,
+      },
 });

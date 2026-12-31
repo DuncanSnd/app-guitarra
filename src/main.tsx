@@ -1,10 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ProofPage } from './proof/ProofPage';
+import { App } from './App';
 import './styles.css';
+import './explorer/explorer.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ProofPage />
+    <App />
   </StrictMode>,
 );

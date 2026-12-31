@@ -1,30 +1,6 @@
 /** Sons sintetizados da prova de áudio. Sem samples nem dependências. */
 
-import { midiToFrequency } from './note';
-
-function addTone(
-  target: Float32Array,
-  sampleRate: number,
-  midi: number,
-  start: number,
-  duration: number,
-  amplitude: number,
-  decay: number,
-): void {
-  const frequency = midiToFrequency(midi);
-  const first = Math.round(start * sampleRate);
-  const count = Math.min(Math.round(duration * sampleRate), target.length - first);
-  for (let i = 0; i < count; i++) {
-    const t = i / sampleRate;
-    const edge = Math.min(1, i / (0.002 * sampleRate), (count - i) / (0.01 * sampleRate));
-    let value = 0;
-    for (let harmonic = 1; harmonic <= 6; harmonic++) {
-      if (frequency * harmonic > sampleRate * 0.45) break;
-      value += Math.sin(2 * Math.PI * frequency * harmonic * t) / harmonic ** 1.5;
-    }
-    target[first + i]! += amplitude * edge * Math.exp(-decay * t) * value;
-  }
-}
+import { addTone } from './tone';
 
 /**
  * Quatro segundos com acordes, grave e chimbal alternando entre os lados.

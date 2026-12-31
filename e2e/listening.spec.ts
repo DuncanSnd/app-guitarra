@@ -5,7 +5,7 @@ const note = writeWav('nota', pluckedSequence([45], 2), 44100);
 test.use({ launchOptions: { args: fakeMicrophone(note) } });
 
 test('Bluetooth: compara o som com o microfone fechado e aberto', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./#prova');
   await page.getByRole('button', { name: 'Bluetooth', exact: true }).click();
   const step = page.getByTestId('passo-quality');
   await step.getByRole('button', { name: /Começar/ }).click();
@@ -20,7 +20,7 @@ test('Bluetooth: compara o som com o microfone fechado e aberto', async ({ page 
 });
 
 test('Bluetooth: repete com a conexão ativa quando a primeira nota vem cortada', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./#prova');
   await page.getByRole('button', { name: 'Bluetooth', exact: true }).click();
   const step = page.getByTestId('passo-onset');
   await step.getByRole('button', { name: /Começar/ }).click();
@@ -30,7 +30,7 @@ test('Bluetooth: repete com a conexão ativa quando a primeira nota vem cortada'
 });
 
 test('pergunta por onde o som saiu', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./#prova');
   const step = page.getByTestId('passo-hearApp');
   await step.getByRole('button', { name: 'Tocar trecho' }).click();
   await step.getByRole('button', { name: 'No fone do MINI-X' }).click({ timeout: 10_000 });

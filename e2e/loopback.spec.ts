@@ -39,7 +39,7 @@ async function simulateLoopback(page: Page, delaySeconds: number, gain: number):
 
 test('mede o retorno do clique e o atraso', async ({ page }) => {
   await simulateLoopback(page, 0.12, 0.5);
-  await page.goto('./');
+  await page.goto('./#prova');
   await page.getByRole('button', { name: 'Abrir entrada' }).click();
   const step = page.getByTestId('passo-click');
   await step.getByRole('button', { name: /Começar/ }).click();

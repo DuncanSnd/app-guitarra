@@ -1,6 +1,6 @@
 # Roteiro de teste da etapa 0
 
-Página: https://duncansnd.github.io/app-guitarra/ (abra no **Chrome**).
+Página: https://duncansnd.github.io/app-guitarra/#prova (abra no **Chrome**).
 
 Você vai precisar de guitarra, MINI-X carregado, fone com fio e um cabo USB-C **de dados**.
 Siga os passos na ordem da tela. Cada modo tem as próprias instruções no topo.

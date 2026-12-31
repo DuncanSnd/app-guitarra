@@ -8,7 +8,7 @@ test.use({ launchOptions: { args: fakeMicrophone(strings) } });
 test('reconhece as 6 cordas soltas em sequência', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('./');
+  await page.goto('./#prova');
   await page.getByRole('button', { name: 'Abrir entrada' }).click();
   await expect(page.getByTestId('passo-input')).toContainText('Aberta:');
   await expect(page.getByTestId('nota')).not.toHaveText('–');
@@ -33,7 +33,7 @@ test('reconhece as 6 cordas soltas em sequência', async ({ page }) => {
 });
 
 test('não vê retorno do clique quando só a guitarra está na entrada', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./#prova');
   await page.getByRole('button', { name: 'Abrir entrada' }).click();
   const step = page.getByTestId('passo-click');
   await step.getByRole('button', { name: /Começar/ }).click();
@@ -41,7 +41,7 @@ test('não vê retorno do clique quando só a guitarra está na entrada', async 
 });
 
 test('cabe na tela do celular, sem rolagem lateral', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./#prova');
   await page.getByRole('button', { name: 'Abrir entrada' }).click();
   await expect(page.getByTestId('nota')).toBeVisible();
   for (const tab of ['Cabo USB', 'Bluetooth', 'Só microfone']) {
