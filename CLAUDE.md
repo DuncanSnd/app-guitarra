@@ -8,8 +8,10 @@ ou documentos. Os commits usam o e-mail `noreply` do GitHub.
 
 ## Etapa atual
 
-**Etapa 1, teoria e braço:** código pronto; aguardando o teste manual (`docs/roteiro-etapa-1.md`). Não começar
-a etapa 2 sem o OK do usuário.
+**Etapa 2, metrônomo, timbres e backing tracks:** código pronto; aguardando o teste manual
+(`docs/roteiro-etapa-2.md`). Não começar a etapa 3 sem o OK do usuário.
+
+Etapa 1 aprovada: o braço e a digitação ficam como estão.
 
 Etapa 0 concluída no celular, com os três modos de conexão aprovados. Falta o teste do cabo USB no Windows
 (`docs/roteiro-etapa-0.md`), que só é necessário antes da etapa 5.
@@ -27,7 +29,7 @@ Etapa 0 concluída no celular, com os três modos de conexão aprovados. Falta o
 | `npm run dev` | desenvolvimento em `http://localhost:5173/app-guitarra/` |
 | `npm test` | testes de unidade (Vitest) |
 | `npm run test:browser` | testes no Chrome instalado, com microfone simulado (Playwright) |
-| `E2E_SERVER=1` | variável para o Playwright usar um `npm run preview` já aberto |
+| `E2E_SERVER=1` | variável para o Playwright usar um `npm run preview` já aberto. Filtrar por `guitar.spec`: `guitar` casa com a pasta |
 | `npm run build` | tipos e versão de produção em `dist/` |
 
 Publicação: cada push em `main` roda os testes e publica em `https://duncansnd.github.io/app-guitarra/`.
@@ -37,7 +39,11 @@ O endereço é definitivo, porque os dados do navegador ficam presos a ele.
 
 - TypeScript, React, Vite, Vitest e Playwright. Sem servidor, login, API paga ou rastreamento.
 - `src/audio/`: `pitch`, `note`, `level`, `echo` e `stableNote` são módulos puros. `capture.worklet` roda
-  na linha de áudio. `engine` é o único arquivo que fala com o Web Audio e o microfone.
+  na linha de áudio. Só dois arquivos falam com o Web Audio: `engine` (microfone e sons avulsos) e `band`
+  (metrônomo e backing tracks, sem microfone). `instruments` sintetiza os timbres.
+- `src/music/`: módulo puro. `scheduler` (relógio), `metronome`, `progressions` (em graus), `styles` (levadas em
+  grade), `arrange` (eventos por compasso).
+- `src/play/`: telas `#metronomo` e `#backing`. `src/ui/`: controles comuns.
 - `src/theory/`: módulo puro. `notes` (grafia e intervalos), `catalog` (fórmulas), `positions` (casas e
   digitação), `layers` (escala + acorde do momento).
 - `src/fretboard/`: desenho do braço em SVG, sem regra musical. `src/explorer/`: tela inicial atual.
@@ -71,6 +77,18 @@ O endereço é definitivo, porque os dados do navegador ficam presos a ele.
 - O atraso informado pelo navegador (cerca de 20 ms) não inclui o Bluetooth nem serve como calibração.
 - **Não testado:** microfone a 1 metro (o roteiro pede 20 cm), detecção com acompanhamento tocando e se o
   atraso se mantém entre sessões.
+
+### Decisões da banda
+
+- Cada instante é `âncora + tempos × duração`; mudar o BPM cria outra âncora. Nunca somar intervalos.
+- O temporizador só acorda o agendador, com 0,3 s de antecedência (2,5 s com a página escondida). Nota atrasada
+  mais de 20 ms é pulada, para não sair do lugar.
+- Pausar suspende o `AudioContext`: nada se desloca ao continuar.
+- A duração vira voltas inteiras da progressão, mais contagem e um compasso final. A sessão da etapa 3 precisa
+  descontar isso para o bloco caber no tempo.
+- Todos os sons são sintetizados e preparados antes de tocar. Nenhum sample foi baixado.
+- A tela desconta só o atraso que o navegador informa. O do Bluetooth depende do ajuste manual da etapa 3.
+- O som ao tocar no explorador (`tone`) continua o provisório.
 
 ### Decisões de teoria
 

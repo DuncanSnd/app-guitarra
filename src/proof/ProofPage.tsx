@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { AudioEngine, type InputInfo } from '../audio/engine';
+import { useWakeLock } from '../ui/useWakeLock';
 import { LiveMonitor } from './LiveMonitor';
 import {
   concludeScenario,
@@ -83,26 +84,7 @@ export function ProofPage() {
     }
   }, [report]);
 
-  // Tela ligada enquanto a entrada estiver aberta.
-  useEffect(() => {
-    if (!input || !('wakeLock' in navigator)) return;
-    let lock: WakeLockSentinel | null = null;
-    let active = true;
-    const request = (): void => {
-      if (document.visibilityState !== 'visible') return;
-      navigator.wakeLock.request('screen').then(
-        (next) => (active ? (lock = next) : void next.release()),
-        () => {}, // bateria fraca, por exemplo: a tela pode apagar, nada mais muda
-      );
-    };
-    request();
-    document.addEventListener('visibilitychange', request);
-    return () => {
-      active = false;
-      document.removeEventListener('visibilitychange', request);
-      void lock?.release();
-    };
-  }, [input]);
+  useWakeLock(input !== null);
 
   const getEngine = useCallback((): Promise<AudioEngine> => {
     engineRef.current ??= AudioEngine.create().then(

@@ -25,8 +25,9 @@ interface FretboardProps {
   openName: (midi: number) => string;
   labelOf: (marker: Marker) => string;
   describe: (touch: FretTouch) => string;
-  selected: FretTouch | null;
-  onTouch: (touch: FretTouch) => void;
+  selected?: FretTouch | null;
+  /** Sem ele, o braço é só para ler. */
+  onTouch?: (touch: FretTouch) => void;
 }
 
 /** Braço visto como na tablatura: 1ª corda em cima, casa mais grave à esquerda. */
@@ -119,17 +120,17 @@ export function Fretboard(props: FretboardProps) {
           return (
             <g
               key={`${cell.string}-${cell.fret}`}
-              className="fb-cell"
-              role="button"
-              tabIndex={marker ? 0 : -1}
+              className={onTouch ? 'fb-cell' : undefined}
+              role={onTouch ? 'button' : 'img'}
+              tabIndex={onTouch ? (marker ? 0 : -1) : undefined}
               aria-label={describe(cell)}
               data-kind={marker ? kindOf(marker) : 'vazia'}
               transform={`translate(${x(cell.fret) + FRET_W / 2} ${y(cell.string)})`}
-              onClick={() => onTouch(cell)}
+              onClick={() => onTouch?.(cell)}
               onKeyDown={(event) => {
                 if (event.key !== 'Enter' && event.key !== ' ') return;
                 event.preventDefault();
-                onTouch(cell);
+                onTouch?.(cell);
               }}
             >
               <rect x={-FRET_W / 2} y={-STRING_H / 2} width={FRET_W} height={STRING_H} fill="transparent" />

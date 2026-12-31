@@ -83,10 +83,15 @@ export interface Tonality {
   notes: Note[];
 }
 
-export function tonality(pattern: Pattern, rootPitch: number): Tonality {
-  const root = chooseRoot(rootPitch, pattern.formula);
-  return { pattern, root, notes: pattern.formula.map((interval) => transpose(root, interval)) };
-}
+/** Com a tônica já grafada: um acorde dentro de um tom, por exemplo. */
+export const tonalityAt = (pattern: Pattern, root: Note): Tonality => ({
+  pattern,
+  root,
+  notes: pattern.formula.map((interval) => transpose(root, interval)),
+});
+
+export const tonality = (pattern: Pattern, rootPitch: number): Tonality =>
+  tonalityAt(pattern, chooseRoot(rootPitch, pattern.formula));
 
 /** `A pentatônica menor` ou `C#m7`. */
 export function tonalityName({ pattern, root }: Tonality, naming: NoteNaming = 'cifra'): string {

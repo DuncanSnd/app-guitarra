@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AudioEngine } from '../audio/engine';
 import { STANDARD_TUNING } from '../audio/note';
 import { createNote } from '../audio/tone';
-import { Fretboard, MarkerShape, type FretTouch } from '../fretboard/Fretboard';
+import { Fretboard, type FretTouch } from '../fretboard/Fretboard';
+import { Legend } from '../fretboard/Legend';
 import { CHORDS, findPattern, SCALES, tonality, tonalityName } from '../theory/catalog';
 import { buildMarkers, labelOf, rangeOf, type LabelMode, type Marker } from '../theory/layers';
 import { degreeName, intervalName, noteName, pitchClass, plainNote } from '../theory/notes';
@@ -14,9 +15,9 @@ import {
   type FingeringSystem,
   type Neck,
 } from '../theory/positions';
+import { capitalize, Choice, Toggle, Tonics } from '../ui/controls';
 import { FRET_OPTIONS, loadState, saveState, type ExplorerState } from './state';
 
-const TONICS = Array.from({ length: 12 }, (_, pitch) => pitch);
 const LABELS: Record<LabelMode, string> = { notas: 'Notas', graus: 'Graus', intervalos: 'Intervalos' };
 
 export function ExplorerPage() {
@@ -287,104 +288,5 @@ export function ExplorerPage() {
         <a href="#prova">Abrir a prova de áudio</a>
       </footer>
     </main>
-  );
-}
-
-const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-
-interface ChoiceProps<T extends string> {
-  label: string;
-  options: readonly (readonly [T, string])[];
-  value: T;
-  onChange: (value: T) => void;
-}
-
-function Choice<T extends string>({ label, options, value, onChange }: ChoiceProps<T>) {
-  return (
-    <div className="choice" role="group" aria-label={label}>
-      <span>{label}</span>
-      <div className="segments" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
-        {options.map(([id, name]) => (
-          <button key={id} type="button" aria-pressed={id === value} onClick={() => onChange(id)}>
-            {name}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-interface TonicsProps {
-  label: string;
-  value: number;
-  nameOf: (pitch: number) => string;
-  onChange: (pitch: number) => void;
-}
-
-function Tonics({ label, value, nameOf, onChange }: TonicsProps) {
-  return (
-    <div className="choice" role="group" aria-label={label}>
-      <span>{label}</span>
-      <div className="tonics">
-        {TONICS.map((pitch) => (
-          <button key={pitch} type="button" aria-pressed={pitch === value} onClick={() => onChange(pitch)}>
-            {nameOf(pitch)}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-interface ToggleProps {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  children: ReactNode;
-}
-
-function Toggle({ checked, onChange, children }: ToggleProps) {
-  return (
-    <label className="toggle">
-      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
-      {children}
-    </label>
-  );
-}
-
-function Legend({ chordName, isScale }: { chordName: string | null; isScale: boolean }) {
-  const base: Omit<Marker, 'tonic' | 'inScale' | 'inChord'> = {
-    string: 0,
-    fret: 0,
-    midi: 0,
-    note: { letter: 0, accidental: 0 },
-    interval: { degree: 1, semitones: 0 },
-  };
-  const own = isScale ? 'escala' : 'acorde';
-  const items: [string, Partial<Marker>][] = chordName
-    ? [
-        ['tônica da escala', { tonic: true, inScale: true, inChord: true }],
-        [`nota do ${chordName}`, { inScale: true, inChord: true }],
-        [`do ${chordName}, fora da escala`, { inScale: false, inChord: true }],
-        ['só da escala', { inScale: true }],
-      ]
-    : [
-        ['tônica', { tonic: true, inScale: true }],
-        [`nota ${isScale ? 'da' : 'do'} ${own}`, { inScale: true }],
-      ];
-  return (
-    <ul className="legend" aria-label="Legenda">
-      {items.map(([name, flags]) => (
-        <li key={name}>
-          <svg viewBox="-24 -24 48 48" aria-hidden="true">
-            <MarkerShape
-              marker={{ ...base, tonic: false, inScale: false, inChord: false, ...flags }}
-              hasChord={chordName !== null}
-              label=""
-            />
-          </svg>
-          {name}
-        </li>
-      ))}
-    </ul>
   );
 }
