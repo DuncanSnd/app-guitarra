@@ -3,44 +3,38 @@
  * decide o instante de cada som é o `Scheduler`.
  */
 
-import { TRACKS, type BandEvent, type Channel, type Sound, type Track, type Volumes } from '../music/events';
+import type { BandEvent, Sound, Volumes } from '../music/events';
 import { Scheduler, type BarSource, type Place, type Scheduled } from '../music/scheduler';
-import { CHANNEL_GAINS, renderSound, soundKey, volumeToGain } from './instruments';
+import { renderSound, soundKey, variantsOf } from './instruments';
+import { createLimiter, createRoom, Mixer } from './mixer';
 
 const WAKE_MS = 40;
 const AHEAD_SECONDS = 0.3;
 /** Com a página escondida, o navegador só acorda uma vez por segundo. */
 const AHEAD_HIDDEN_SECONDS = 2.5;
-const RELEASE_SECONDS = 0.03;
 
 interface Session {
   scheduler: Scheduler<BandEvent>;
-  bus: GainNode;
-  nodes: Set<AudioBufferSourceNode>;
+  mixer: Mixer;
   timer: ReturnType<typeof setInterval>;
   onEnd: () => void;
 }
 
 export class Band {
-  private readonly buffers = new Map<string, AudioBuffer>();
+  /** Cada som tem uma ou mais versões, tocadas em rodízio. */
+  private readonly buffers = new Map<string, AudioBuffer[]>();
+  private readonly turns = new Map<string, number>();
   private readonly output: AudioNode;
+  private readonly room: AudioBuffer;
   private volumes: Volumes = { bateria: 80, baixo: 80, harmonia: 80, metronomo: 80 };
-  private channels: Partial<Record<Channel, GainNode>> = {};
   private session: Session | null = null;
   private pausedByUser = false;
   /** O sistema interrompeu o som: uma ligação, por exemplo. */
   onInterrupted: (() => void) | null = null;
 
   private constructor(private readonly context: AudioContext) {
-    // Segura os picos quando os volumes estão altos.
-    const limiter = context.createDynamicsCompressor();
-    limiter.threshold.value = -3;
-    limiter.knee.value = 0;
-    limiter.ratio.value = 20;
-    limiter.attack.value = 0.002;
-    limiter.release.value = 0.12;
-    limiter.connect(context.destination);
-    this.output = limiter;
+    this.output = createLimiter(context);
+    this.room = createRoom(context);
     document.addEventListener('visibilitychange', this.wake);
     context.addEventListener('statechange', () => {
       if (this.session && !this.pausedByUser && context.state !== 'running') this.onInterrupted?.();
@@ -60,15 +54,25 @@ export class Band {
     if (this.context.state !== 'closed') await this.context.close();
   }
 
-  /** Sintetiza o que falta, cedendo a vez à tela entre um som e outro. */
+  /** Sintetiza a primeira versão de cada som, cedendo a vez à tela entre um e outro. */
   async prepare(sounds: readonly Sound[]): Promise<void> {
     let yielded = performance.now();
     for (const sound of sounds) {
       if (this.buffers.has(soundKey(sound))) continue;
-      this.bufferOf(sound);
+      this.renderNext(sound);
       if (performance.now() - yielded > 30) {
         await new Promise((resolve) => setTimeout(resolve));
         yielded = performance.now();
+      }
+    }
+  }
+
+  /** As outras versões ficam prontas com a música já tocando, uma por vez, para começar logo. */
+  async enrich(sounds: readonly Sound[]): Promise<void> {
+    const { session } = this;
+    for (const sound of sounds) {
+      while (this.session === session && this.renderNext(sound)) {
+        await new Promise((resolve) => setTimeout(resolve, WAKE_MS));
       }
     }
   }
@@ -77,19 +81,9 @@ export class Band {
     this.stop();
     this.pausedByUser = false;
     await this.context.resume();
-    const bus = this.context.createGain();
-    bus.connect(this.output);
-    this.channels = {};
-    for (const channel of [...TRACKS, 'contagem'] as const) {
-      const gain = this.context.createGain();
-      gain.gain.value = this.gainOf(channel);
-      gain.connect(bus);
-      this.channels[channel] = gain;
-    }
     this.session = {
       scheduler: new Scheduler(source, bpm, this.context.currentTime + 0.15),
-      bus,
-      nodes: new Set(),
+      mixer: new Mixer(this.context, this.output, this.room, this.volumes),
       timer: setInterval(this.wake, WAKE_MS),
       onEnd,
     };
@@ -97,17 +91,11 @@ export class Band {
   }
 
   stop(): void {
-    const { session, context } = this;
+    const { session } = this;
     if (!session) return;
     this.session = null;
     clearInterval(session.timer);
-    const finish = (): void => {
-      for (const node of session.nodes) node.stop();
-      session.bus.disconnect();
-    };
-    if (context.state !== 'running') return finish();
-    session.bus.gain.setTargetAtTime(0, context.currentTime, 0.012); // sem estalo
-    setTimeout(finish, 120);
+    session.mixer.close();
   }
 
   /** Para o próprio relógio de áudio: ao continuar, nada sai do lugar. */
@@ -128,9 +116,7 @@ export class Band {
 
   setVolumes(volumes: Volumes): void {
     this.volumes = volumes;
-    for (const track of TRACKS) {
-      this.channels[track]?.gain.setTargetAtTime(this.gainOf(track), this.context.currentTime, 0.02);
-    }
+    this.session?.mixer.setVolumes(volumes);
   }
 
   /** O que está soando agora, descontado o atraso que o navegador informa. */
@@ -139,21 +125,25 @@ export class Band {
     return this.session?.scheduler.place(this.context.currentTime - latency) ?? null;
   }
 
-  private gainOf(channel: Channel): number {
-    const volume = channel === 'contagem' ? 80 : this.volumes[channel as Track];
-    return CHANNEL_GAINS[channel] * volumeToGain(volume);
+  /** Sintetiza a próxima versão que falta; `false` quando o som está completo. */
+  private renderNext(sound: Sound): boolean {
+    const key = soundKey(sound);
+    const ready = this.buffers.get(key) ?? [];
+    if (ready.length >= variantsOf(sound)) return false;
+    const samples = renderSound(sound, this.context.sampleRate, ready.length);
+    const buffer = this.context.createBuffer(1, samples.length, this.context.sampleRate);
+    buffer.getChannelData(0).set(samples);
+    this.buffers.set(key, [...ready, buffer]);
+    return true;
   }
 
   private bufferOf(sound: Sound): AudioBuffer {
     const key = soundKey(sound);
-    let buffer = this.buffers.get(key);
-    if (!buffer) {
-      const samples = renderSound(sound, this.context.sampleRate);
-      buffer = this.context.createBuffer(1, samples.length, this.context.sampleRate);
-      buffer.getChannelData(0).set(samples);
-      this.buffers.set(key, buffer);
-    }
-    return buffer;
+    if (!this.buffers.has(key)) this.renderNext(sound);
+    const versions = this.buffers.get(key)!;
+    const turn = this.turns.get(key) ?? 0;
+    this.turns.set(key, turn + 1);
+    return versions[turn % versions.length]!;
   }
 
   private readonly wake = (): void => {
@@ -169,24 +159,8 @@ export class Band {
     }
   };
 
-  private schedule(session: Session, { time, event, secondsPerBeat }: Scheduled<BandEvent>): void {
-    const { context } = this;
-    const node = context.createBufferSource();
-    node.buffer = this.bufferOf(event.sound);
-    const gain = context.createGain();
-    gain.gain.value = event.velocity;
-    node.connect(gain).connect(this.channels[event.track]!);
-    const start = Math.max(time, context.currentTime);
-    node.start(start);
-    if (event.beats !== null) {
-      const end = start + event.beats * secondsPerBeat;
-      gain.gain.setTargetAtTime(0, end, RELEASE_SECONDS);
-      node.stop(end + RELEASE_SECONDS * 8);
-    }
-    session.nodes.add(node);
-    node.onended = () => {
-      session.nodes.delete(node);
-      gain.disconnect();
-    };
+  private schedule({ mixer }: Session, { time, event, secondsPerBeat }: Scheduled<BandEvent>): void {
+    const start = Math.max(time + (event.delay ?? 0), this.context.currentTime);
+    mixer.play(this.bufferOf(event.sound), event, start, secondsPerBeat);
   }
 }

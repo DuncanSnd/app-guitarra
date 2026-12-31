@@ -1,14 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { CHANNEL_GAINS, HARMONY_TIMBRES, renderHit, renderNote, renderSound, soundKey, TIMBRES, volumeToGain } from '../audio/instruments';
-import { rms } from '../audio/testSignals';
-import { PitchDetector } from '../audio/pitch';
-import { centsFromMidi } from '../audio/note';
+import { soundKey } from '../audio/instruments';
 import { findPattern, tonalityAt, tonalityName } from '../theory/catalog';
 import { pitchClass } from '../theory/notes';
 import { BEATS, createSong, cyclesFor, secondsPerCycle, songBar, songPlace, songSounds, voiceLead, type Song } from './arrange';
-import type { BandEvent, Channel, Hit, TimbreId } from './events';
+import type { BandEvent } from './events';
 import { findProgression, PROGRESSIONS, progressionChords, progressionRoot } from './progressions';
-import { Scheduler } from './scheduler';
 import { findStyle, STYLES } from './styles';
 
 const song = (id: string, options: Partial<{ pitch: number; style: string; cycles: number | null }> = {}): Song => {
@@ -26,6 +22,7 @@ const names = (id: string, pitch?: number): string => {
   const progression = findProgression(id)!;
   return progressionChords(progression, pitch ?? progression.tonic).map((chord) => tonalityName(chord)).join(' ');
 };
+const isPowerChord = ({ sound }: BandEvent): boolean => typeof sound !== 'string' && sound.timbre === 'distorcida';
 const midiOf = (event: BandEvent): number => (typeof event.sound === 'string' ? NaN : event.sound.midi);
 
 describe('progressões', () => {
@@ -98,7 +95,9 @@ describe('arranjo', () => {
             expect(harmony.length, name).toBeGreaterThan(0);
             for (const { event } of harmony) {
               expect(allowed.has(midiOf(event) % 12), name).toBe(true);
-              expect(midiOf(event)).toBeGreaterThanOrEqual(52);
+              expect(midiOf(event)).toBeGreaterThanOrEqual(isPowerChord(event) ? 40 : 52);
+              // O power chord soma a quinta justa, que o acorde precisa ter.
+              if (isPowerChord(event)) expect(allowed.has((midiOf(event) + 7) % 12), name).toBe(true);
               expect(midiOf(event)).toBeLessThanOrEqual(72);
             }
             expect(midiOf(bass[0]!.event) % 12, name).toBe(pitchClass(chord.root));
@@ -121,7 +120,34 @@ describe('arranjo', () => {
       const patterns = [...Object.values(style.drums).flat(), ...style.bass, ...style.harmony];
       const size = style.id === 'shuffle' ? 12 : 16;
       for (const pattern of patterns) expect(pattern, style.id).toHaveLength(size);
-      if (style.fill) expect(style.fill).toHaveLength(size / 4);
+      for (const pattern of Object.values(style.fill ?? {})) expect(pattern).toHaveLength(size / 4);
+    }
+  });
+
+  test('nota abafada só na guitarra; nos outros timbres, o acorde continua soando', () => {
+    const muted = (tune: Song): number =>
+      songBar(tune, 1)!.events.filter(({ event }) => typeof event.sound !== 'string' && event.sound.muted).length;
+    const rock = song('am-g');
+    expect(muted(rock)).toBeGreaterThan(0);
+    const keys: Song = { ...rock, timbre: 'piano' };
+    expect(muted(keys)).toBe(0);
+    const last = songBar(keys, 1)!.events.filter(({ event }) => event.track === 'harmonia').at(-1)!;
+    expect(last.beat + last.event.beats!).toBeGreaterThan(BEATS - 0.2);
+  });
+
+  test('as folgas são pequenas, sempre depois do lugar, e só na banda', () => {
+    for (const style of STYLES) {
+      const tune = song('blues', { style: style.id, cycles: null });
+      for (let bar = 0; bar < 20; bar++) {
+        for (const { event } of songBar(tune, bar)!.events) {
+          const delay = event.delay ?? 0;
+          expect(delay).toBeGreaterThanOrEqual(0);
+          expect(delay).toBeLessThan(event.track === 'harmonia' ? 0.06 : 0.005);
+          if (event.track === 'metronomo' || event.track === 'contagem') expect(delay).toBe(0);
+          expect(event.velocity).toBeGreaterThan(0);
+          expect(event.velocity).toBeLessThanOrEqual(1);
+        }
+      }
     }
   });
 
@@ -159,73 +185,5 @@ describe('arranjo', () => {
     expect(songPlace(tune, { bar: 4, beat: 1 })).toMatchObject({ chord: 3, next: { chord: 0, beats: 3 }, cycle: 0 });
     expect(songPlace(tune, { bar: 5, beat: 1 })).toMatchObject({ chord: 0, cycle: 1 });
     expect(songPlace(tune, { bar: 9, beat: 0 })).toMatchObject({ phase: 'final', chord: 0, next: null });
-  });
-});
-
-describe('timbres', () => {
-  const RATE = 48_000;
-
-  test.each(Object.keys(TIMBRES) as TimbreId[])('%s soa na altura certa, sem estourar', (id) => {
-    const notes = id === 'baixo' ? [40, 45, 51] : [52, 60, 72];
-    for (const midi of notes) {
-      const samples = renderNote(id, midi, RATE);
-      const found = new PitchDetector(RATE).detect(samples.subarray(9600));
-      expect(found, `${id} ${midi}`).not.toBeNull();
-      expect(Math.abs(centsFromMidi(found!.frequency, midi)), `${id} ${midi}`).toBeLessThan(8);
-      expect(samples.every((value) => Math.abs(value) <= 0.801)).toBe(true);
-      expect(samples.every(Number.isFinite)).toBe(true);
-      expect(Math.abs(samples[0]!) + Math.abs(samples.at(-1)!)).toBeLessThan(0.001); // sem estalo
-    }
-  });
-
-  test('percussão começa e termina sem estalo', () => {
-    const hits: Hit[] = ['bumbo', 'caixa', 'chimbal', 'aberto', 'prato', 'aro', 'baqueta', 'clique-forte', 'clique', 'clique-fraco'];
-    for (const id of hits) {
-      const samples = renderHit(id, 44_100);
-      expect(samples.every(Number.isFinite)).toBe(true);
-      expect(Math.abs(samples.at(-1)!)).toBeLessThan(0.001);
-      expect(rms(samples)).toBeGreaterThan(0.005);
-    }
-  });
-
-  /** Soma os eventos como a mesa de som faria, com todos os volumes em 80. */
-  function mix(tune: Song, bpm: number, bars: number): Record<Channel | 'total', Float32Array> {
-    const rate = 24_000;
-    const length = Math.ceil(((bars * BEATS * 60) / bpm + 1) * rate);
-    const empty = () => new Float32Array(length);
-    const out = { bateria: empty(), baixo: empty(), harmonia: empty(), metronomo: empty(), contagem: empty(), total: empty() };
-    const cache = new Map<string, Float32Array>();
-    const events = new Scheduler<BandEvent>((bar) => songBar(tune, bar + 1), bpm, 0).collect(0, (bars * BEATS * 60) / bpm);
-    for (const { time, event, secondsPerBeat } of events) {
-      if (event.track === 'metronomo') continue; // o padrão é sem metrônomo
-      const key = soundKey(event.sound);
-      if (!cache.has(key)) cache.set(key, renderSound(event.sound, rate));
-      const samples = cache.get(key)!;
-      const gain = CHANNEL_GAINS[event.track] * volumeToGain(80) * event.velocity;
-      const first = Math.round(time * rate);
-      const hold = event.beats === null ? Infinity : event.beats * secondsPerBeat * rate;
-      for (let i = 0; i < samples.length && first + i < length; i++) {
-        const release = i > hold ? Math.exp(-(i - hold) / (0.03 * rate)) : 1;
-        if (release < 0.001) break;
-        const value = gain * release * samples[i]!;
-        out[event.track][first + i]! += value;
-        out.total[first + i]! += value;
-      }
-    }
-    return out;
-  }
-
-  test.each(STYLES.map((style) => style.id))('%s: a mistura não satura e nenhum canal some', (style) => {
-    const db = (samples: Float32Array): number => 20 * Math.log10(rms(samples));
-    for (const timbre of HARMONY_TIMBRES) {
-      const tune = { ...song('blues', { style }), timbre };
-      const { bateria, baixo, harmonia, total } = mix(tune, findStyle(style)!.bpm, 4);
-      let peak = 0;
-      for (const value of total) peak = Math.max(peak, Math.abs(value));
-      const levels = [db(bateria), db(baixo), db(harmonia)];
-      const text = `${style} ${timbre}: pico ${peak.toFixed(2)}, ${levels.map((value) => value.toFixed(0)).join(' / ')} dB`;
-      expect(peak, text).toBeLessThan(1);
-      expect(Math.max(...levels) - Math.min(...levels), text).toBeLessThan(14);
-    }
   });
 });

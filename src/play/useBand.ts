@@ -78,6 +78,7 @@ export function useBand(volumes: Volumes) {
         await band.start(source, bpm, stop);
         if (order !== orderRef.current) return band.stop();
         setStatus('tocando');
+        void band.enrich(sounds);
       } catch {
         if (order !== orderRef.current) return;
         bandRef.current = null;

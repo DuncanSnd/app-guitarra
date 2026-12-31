@@ -138,24 +138,30 @@ test('backing track: termina sozinha na duração calculada', async ({ page }) =
         return (clock.get!.call(this) as number) * 10;
       },
     });
+    // As notas ficariam agendadas dez vezes adiante, aos milhares: aqui só interessa o relógio.
+    AudioBufferSourceNode.prototype.start = () => {};
+    AudioBufferSourceNode.prototype.stop = () => {};
+    AudioNode.prototype.connect = ((target: AudioNode) => target) as typeof AudioNode.prototype.connect;
   });
   await page.goto('./#backing');
   await expect(page.getByTestId('duracao')).toHaveText('1:00 (15 voltas)');
   // O último compasso dura um décimo de segundo: anota tudo o que passou pela tela.
   await page.evaluate(() => {
-    const seen = window as unknown as { shown: string[] };
+    const seen = window as unknown as { shown: string[]; began: number };
     seen.shown = [];
     const read = (id: string) => document.querySelector(`[data-testid=${id}]`)?.textContent;
     new MutationObserver(() => {
-      if (read('proximo')) seen.shown.push(`${read('acorde')}: ${read('proximo')}`);
+      if (!read('proximo')) return;
+      if (seen.shown.length === 0) seen.began = performance.now();
+      seen.shown.push(`${read('acorde')}: ${read('proximo')}`);
     }).observe(document.body, { subtree: true, childList: true, characterData: true });
   });
   const start = page.getByRole('button', { name: 'Começar' });
   await start.click();
   await expect(start).toBeHidden();
-  const began = Date.now();
   await expect(start).toBeVisible({ timeout: 15_000 });
-  const seconds = (Date.now() - began) / 100; // já na escala da música
+  // Conta a partir da contagem, sem o preparo dos sons, e já na escala da música.
+  const seconds = await page.evaluate(() => (performance.now() - (window as unknown as { began: number }).began) / 100);
   expect(seconds).toBeGreaterThan(55);
   expect(seconds).toBeLessThan(80);
   const shown = await page.evaluate(() => (window as unknown as { shown: string[] }).shown);

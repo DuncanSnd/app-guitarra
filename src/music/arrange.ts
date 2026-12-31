@@ -104,7 +104,21 @@ function bassNote(token: string, chord: Tonality, next: Tonality): number {
   }
 }
 
-const VELOCITY: Record<string, number> = { X: 1, x: 0.75, o: 0.4 };
+const VELOCITY: Record<string, number> = { X: 1, x: 0.75, o: 0.4, m: 0.7 };
+
+/** Lugar de cada peça, visto por quem assiste. */
+const PAN: Partial<Record<Hit, number>> = { chimbal: 0.25, aberto: 0.25, prato: -0.3, tom: 0.2, surdo: -0.3, aro: -0.1 };
+
+const DRIVEN_LOW = 40; // E mais grave da guitarra
+const GUITARS: readonly TimbreId[] = ['distorcida', 'guitarra'];
+const STRUMMED: readonly TimbreId[] = ['guitarra', 'violao'];
+const STRUM_SECONDS = 0.013;
+
+/** Número de 0 a 1 que parece sorteado, mas é sempre o mesmo para o mesmo lugar da música. */
+function chance(bar: number, beat: number, voice: number): number {
+  const value = Math.sin(bar * 12.9898 + beat * 78.233 + voice * 37.719) * 43_758.5453;
+  return value - Math.floor(value);
+}
 
 interface Step {
   beat: number;
@@ -126,6 +140,34 @@ function readPattern(patterns: readonly string[], bar: number): Step[] {
 
 type Timed = { beat: number; event: BandEvent };
 
+/** Harmonia de um ataque: acorde nota por nota ou, com distorção, power chord em duas guitarras. */
+function strike(song: Song, inCycle: number, bar: number, { beat, token }: Pick<Step, 'beat' | 'token'>, beats: number): Timed[] {
+  const { timbre } = song;
+  const voicing = song.voicings[inCycle]!;
+  const velocity = VELOCITY[token]! * (0.94 + 0.06 * chance(bar, beat, 1));
+  const event = (sound: Sound, rest: Partial<BandEvent>): Timed => ({
+    beat,
+    event: { track: 'harmonia', sound, velocity, beats, ...rest },
+  });
+  const muted = token === 'm';
+
+  if (timbre === 'distorcida') {
+    const root = pitchClass(song.chords[inCycle]!.root);
+    const sound: Sound = { timbre, midi: DRIVEN_LOW + mod(root - DRIVEN_LOW, 12), ...(muted && { muted }) };
+    const takes = [-0.75, 0.75].map((pan, take) => event(sound, { pan, delay: 0.009 * chance(bar, beat, 2 + take) }));
+    // O power chord não tem terça: uma guitarra limpa, ao fundo, diz se o acorde é maior ou menor.
+    const color = token === 'X' ? voicing.map((midi) => event({ timbre: 'guitarra', midi }, { velocity: 0.4 })) : [];
+    return [...takes, ...color];
+  }
+
+  // Para baixo nos tempos, para cima entre eles.
+  const order = beat % 1 === 0 ? voicing : [...voicing].reverse();
+  const gap = STRUMMED.includes(timbre) ? STRUM_SECONDS : 0.002;
+  return order.map((midi, string) =>
+    event({ timbre, midi, ...(muted && { muted }) }, { delay: gap * string + 0.004 * chance(bar, beat, 2) }),
+  );
+}
+
 const hit = (beat: number, sound: Sound, velocity: number, track: BandEvent['track'] = 'bateria'): Timed => ({
   beat,
   event: { track, sound, velocity, beats: null },
@@ -144,7 +186,7 @@ export function songBar(song: Song, bar: number): BarPlan<BandEvent> | null {
       events: Array.from({ length: BEATS }, (_, beat) => hit(beat, 'baqueta', beat === 0 ? 1 : 0.75, 'contagem')),
     };
   }
-  const { chords, voicings, style, timbre, cycles } = song;
+  const { chords, style, timbre, cycles } = song;
   const index = bar - 1;
   const total = cycles === null ? Infinity : cycles * chords.length;
   if (index > total) return null;
@@ -156,10 +198,7 @@ export function songBar(song: Song, bar: number): BarPlan<BandEvent> | null {
         hit(0, 'bumbo', 1),
         hit(0, 'prato', 1),
         { beat: 0, event: { track: 'baixo', sound: { timbre: 'baixo', midi: bassRoot(chords[0]!) }, velocity: 1, beats: 3.5 } },
-        ...voicings[0]!.map((midi): Timed => ({
-          beat: 0,
-          event: { track: 'harmonia', sound: { timbre, midi }, velocity: 1, beats: 3.5 },
-        })),
+        ...strike(song, 0, bar, { beat: 0, token: 'X' }, 3.5),
       ],
     };
   }
@@ -170,18 +209,27 @@ export function songBar(song: Song, bar: number): BarPlan<BandEvent> | null {
   const events: Timed[] = clicks();
   const isFill = style.fill !== null && inCycle === chords.length - 1;
 
+  const drum = (beat: number, sound: Hit, velocity: number): void => {
+    const timed = hit(beat, sound, velocity * (0.9 + 0.1 * chance(index, beat, sound.length)));
+    timed.event.pan = PAN[sound] ?? 0;
+    if (sound === 'chimbal') timed.event.delay = 0.004 * chance(index, beat, 9);
+    if (sound === 'aberto') timed.event.beats = 0.5; // o pedal fecha
+    events.push(timed);
+  };
   for (const [sound, patterns] of Object.entries(style.drums) as [Hit, readonly string[]][]) {
     for (const { beat, token } of readPattern(patterns, index)) {
-      if (isFill && sound === 'caixa' && beat >= BEATS - 1) continue;
-      events.push(hit(beat, sound, VELOCITY[token]!));
+      if (isFill && sound !== 'bumbo' && beat >= BEATS - 1) continue;
+      drum(beat, sound, VELOCITY[token]!);
     }
   }
   if (isFill) {
-    [...style.fill!].forEach((token, step) => {
-      if (token !== '.') events.push(hit(BEATS - 1 + step / style.fill!.length, 'caixa', VELOCITY[token]!));
-    });
+    for (const [sound, pattern] of Object.entries(style.fill!) as [Hit, string][]) {
+      [...pattern].forEach((token, step) => {
+        if (token !== '.') drum(BEATS - 1 + step / pattern.length, sound, VELOCITY[token]!);
+      });
+    }
   }
-  if (inCycle === 0) events.push(hit(0, 'prato', 0.7));
+  if (inCycle === 0) drum(0, 'prato', 0.8);
 
   for (const { beat, token, length } of readPattern(style.bass, index)) {
     events.push({
@@ -189,23 +237,16 @@ export function songBar(song: Song, bar: number): BarPlan<BandEvent> | null {
       event: {
         track: 'baixo',
         sound: { timbre: 'baixo', midi: bassNote(token, chord, next) },
-        velocity: beat === 0 ? 1 : 0.85,
+        velocity: (beat % 1 === 0 ? 1 : 0.82) * (0.94 + 0.06 * chance(index, beat, 5)),
         beats: length * 0.92,
       },
     });
   }
-  for (const { beat, token, length } of readPattern(style.harmony, index)) {
-    for (const midi of voicings[inCycle]!) {
-      events.push({
-        beat,
-        event: {
-          track: 'harmonia',
-          sound: { timbre, midi },
-          velocity: VELOCITY[token]!,
-          beats: style.short ? Math.min(length, 0.35) : length * 0.97,
-        },
-      });
-    }
+  // Notas abafadas só existem na guitarra; nos outros timbres, o acorde anterior continua.
+  const rhythm = GUITARS.includes(timbre) ? style.harmony : style.harmony.map((bars) => bars.replaceAll('m', '.'));
+  for (const step of readPattern(rhythm, index)) {
+    const beats = style.short ? Math.min(step.length, 0.35) : step.length * 0.97;
+    events.push(...strike(song, inCycle, index, step, beats));
   }
   return { beats: BEATS, events };
 }

@@ -3,6 +3,22 @@
 Página: https://duncansnd.github.io/app-guitarra/ (abra no **Chrome**). Leva cerca de 10 minutos, com a guitarra,
 o MINI-X ligado por Bluetooth e o fone nele.
 
+## Segunda escuta: timbres novos
+
+A tela não mudou. Compare só o som. Se a página estava aberta, recarregue antes.
+
+1. **Rock:** escolha Am – F – G e ajuste para 116 BPM (o app pode lembrar o BPM antigo). Agora são duas guitarras
+   com distorção, uma de cada lado. Soa como rock? Elas cobrem a sua guitarra?
+2. **Caixa e pratos:** ouça a balada, em que ficam mais expostos.
+3. **Harmonia:** ouça piano (balada), piano elétrico (funk), violão (bossa) e órgão (blues). Dê uma nota de 0 a 10
+   a cada um.
+4. No rock, troque o "Timbre da harmonia" para "Guitarra limpa" e compare.
+5. Repare em falhas ou estalos, porque o som ficou mais pesado para o celular.
+
+Se algum ainda soar artificial, a saída são sons gravados: veja as [opções](fontes-de-som.md).
+
+As duas partes abaixo são do primeiro teste e não precisam ser repetidas.
+
 ## Metrônomo
 
 1. Em 80 BPM, toque junto por um minuto. O pulso deve ser firme, sem falhas nem acelerações.

@@ -16,6 +16,8 @@ export const TRACK_NAMES: Record<Track, string> = {
 export type Hit =
   | 'bumbo'
   | 'caixa'
+  | 'tom'
+  | 'surdo'
   | 'chimbal'
   | 'aberto'
   | 'prato'
@@ -25,10 +27,13 @@ export type Hit =
   | 'clique'
   | 'clique-fraco';
 
-export type TimbreId = 'baixo' | 'piano' | 'eletrico' | 'guitarra' | 'violao' | 'orgao';
+export type TimbreId = 'baixo' | 'distorcida' | 'guitarra' | 'violao' | 'piano' | 'eletrico' | 'orgao';
 
-/** Um som percussivo, ou uma nota de um timbre. */
-export type Sound = Hit | { timbre: TimbreId; midi: number };
+/**
+ * Um som percussivo, ou uma nota de um timbre. `muted`: cordas abafadas com a palma da mão.
+ * Na guitarra com distorção, a nota é a fundamental de um power chord.
+ */
+export type Sound = Hit | { timbre: TimbreId; midi: number; muted?: boolean };
 
 export interface BandEvent {
   track: Channel;
@@ -37,6 +42,10 @@ export interface BandEvent {
   velocity: number;
   /** Duração em tempos; `null` deixa soar até o fim. */
   beats: number | null;
+  /** Segundos depois do lugar exato: rasgueado e pequenas folgas de quem toca. */
+  delay?: number;
+  /** -1 (esquerda) a 1 (direita). */
+  pan?: number;
 }
 
 export type Volumes = Record<Track, number>;

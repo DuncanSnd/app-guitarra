@@ -3,7 +3,7 @@
  *
  * Cada texto é um compasso de 4 tempos: 16 casas em semicolcheias ou 12 em tercinas.
  * Uma lista com dois textos alterna os compassos.
- * Bateria e harmonia: X forte, x normal, o fraco.
+ * Bateria e harmonia: X forte, x normal, o fraco. Na harmonia, m é corda abafada (só guitarra).
  * Baixo: R fundamental, 3 terça, 5 quinta, 6 sexta (7ª menor em acorde menor), 8 oitava,
  *        N fundamental do próximo acorde, A aproximação por semitom.
  */
@@ -18,8 +18,8 @@ export interface Style {
   bpm: number;
   timbre: TimbreId;
   drums: Partial<Record<Hit, readonly string[]>>;
-  /** Último tempo da caixa no fim da volta. */
-  fill: string | null;
+  /** Virada: o último tempo da volta. Nele, só o bumbo da levada continua. */
+  fill: Partial<Record<Hit, string>> | null;
   bass: readonly string[];
   harmony: readonly string[];
   /** Acordes curtos ou sustentados até o próximo ataque. */
@@ -30,16 +30,17 @@ export const STYLES: readonly Style[] = [
   {
     id: 'rock',
     name: 'Rock',
-    bpm: 96,
-    timbre: 'guitarra',
+    bpm: 116,
+    timbre: 'distorcida',
     drums: {
-      bumbo: ['X.......x.x.....'],
+      bumbo: ['X.....X...x.....', 'X.....X...x...x.'],
       caixa: ['....X.......X...'],
-      chimbal: ['x.o.x.o.x.o.x.o.'],
+      chimbal: ['X.x.X.x.X.x.X.x.', 'X.x.X.x.X.x.X...'],
+      aberto: ['................', '..............x.'],
     },
-    fill: 'x.xX',
+    fill: { caixa: 'Xx..', tom: '..X.', surdo: '...X' },
     bass: ['R.R.R.R.R.R.R.R.', 'R.R.R.R.R.R.5.A.'],
-    harmony: ['X.......x.x.....'],
+    harmony: ['X.....X.m.m.X.m.', 'X.....X.m.m.X.X.'],
     short: false,
   },
   {
@@ -48,11 +49,11 @@ export const STYLES: readonly Style[] = [
     bpm: 92,
     timbre: 'orgao',
     drums: {
-      bumbo: ['X.....x.....'],
-      caixa: ['...X.....X..'],
-      chimbal: ['x.ox.ox.ox.o'],
+      bumbo: ['X.....x....o'],
+      caixa: ['...X.o...X..', '...X.....X.o'],
+      chimbal: ['X.oX.oX.oX.o'],
     },
-    fill: 'xxX',
+    fill: { caixa: 'xX.', surdo: '..X' },
     bass: ['R..3..5..6..', 'R..3..5..A..'],
     harmony: ['x....x......', '..x..x......'],
     short: true,
@@ -67,7 +68,7 @@ export const STYLES: readonly Style[] = [
       caixa: ['....x.......x...'],
       chimbal: ['x.o.x.o.x.o.x.o.'],
     },
-    fill: '..xx',
+    fill: { caixa: 'x...', tom: '..x.', surdo: '...x' },
     bass: ['R.....R.5.......', 'R.....R.5.....A.'],
     harmony: ['X...o...x...o...'],
     short: false,
@@ -80,9 +81,9 @@ export const STYLES: readonly Style[] = [
     drums: {
       bumbo: ['X..x......x.....'],
       caixa: ['....X..o.o..X..o'],
-      chimbal: ['x.xox.xox.xox.xo'],
+      chimbal: ['X.xoX.xoX.xoX.xo'],
     },
-    fill: 'ooxX',
+    fill: { caixa: 'ooxX' },
     bass: ['R..R..8...R.5.A.'],
     harmony: ['..x..x....x..x..'],
     short: true,

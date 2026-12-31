@@ -8,8 +8,11 @@ ou documentos. Os commits usam o e-mail `noreply` do GitHub.
 
 ## Etapa atual
 
-**Etapa 2, metrônomo, timbres e backing tracks:** código pronto; aguardando o teste manual
-(`docs/roteiro-etapa-2.md`). Não começar a etapa 3 sem o OK do usuário.
+**Etapa 2, metrônomo, timbres e backing tracks:** telas e funcionamento aprovados no primeiro teste. Os timbres
+foram considerados artificiais (sobretudo harmonia e caixa) e o rock, pouco rock. A síntese e a levada de rock
+foram refeitas e aguardam nova escuta (`docs/roteiro-etapa-2.md`). Não começar a etapa 3 sem o OK do usuário.
+
+Sons gravados: opções e licenças em `docs/fontes-de-som.md`. **Não baixar nada sem aprovação.**
 
 Etapa 1 aprovada: o braço e a digitação ficam como estão.
 
@@ -39,8 +42,9 @@ O endereço é definitivo, porque os dados do navegador ficam presos a ele.
 
 - TypeScript, React, Vite, Vitest e Playwright. Sem servidor, login, API paga ou rastreamento.
 - `src/audio/`: `pitch`, `note`, `level`, `echo` e `stableNote` são módulos puros. `capture.worklet` roda
-  na linha de áudio. Só dois arquivos falam com o Web Audio: `engine` (microfone e sons avulsos) e `band`
-  (metrônomo e backing tracks, sem microfone). `instruments` sintetiza os timbres.
+  na linha de áudio. Falam com o Web Audio só `engine` (microfone e sons avulsos), `band` (metrônomo e
+  backing tracks, sem microfone) e `mixer` (canais, sala e estéreo). `instruments` é o catálogo dos timbres,
+  sintetizados em `synth/` (puro).
 - `src/music/`: módulo puro. `scheduler` (relógio), `metronome`, `progressions` (em graus), `styles` (levadas em
   grade), `arrange` (eventos por compasso).
 - `src/play/`: telas `#metronomo` e `#backing`. `src/ui/`: controles comuns.
@@ -86,7 +90,11 @@ O endereço é definitivo, porque os dados do navegador ficam presos a ele.
 - Pausar suspende o `AudioContext`: nada se desloca ao continuar.
 - A duração vira voltas inteiras da progressão, mais contagem e um compasso final. A sessão da etapa 3 precisa
   descontar isso para o bloco caber no tempo.
-- Todos os sons são sintetizados e preparados antes de tocar. Nenhum sample foi baixado.
+- Todos os sons são sintetizados. A primeira versão de cada um fica pronta antes de tocar; as outras, durante a
+  música. Elas se alternam para a repetição não soar como máquina. Nenhum sample foi baixado.
+- Cordas por modelo físico (Karplus-Strong). Na distorção, as notas são somadas **antes** de distorcer: por isso
+  um som é um power chord inteiro. Ele não tem terça; uma guitarra limpa ao fundo diz se o acorde é maior ou menor.
+- As folgas de tempo são só para trás e pequenas (menos de 5 ms na bateria). Metrônomo e contagem são exatos.
 - A tela desconta só o atraso que o navegador informa. O do Bluetooth depende do ajuste manual da etapa 3.
 - O som ao tocar no explorador (`tone`) continua o provisório.
 
