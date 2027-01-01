@@ -1,0 +1,667 @@
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Semana */
+.week ol {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week li {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  padding: 0.35rem 0;
+  border: 2px solid var(--line);
+  border-radius: 0.6rem;
+  color: var(--muted);
+}
+
+.week li > span:first-child {
+  font-size: 0.8rem;
+}
+
+.week b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.week li[data-state='feito'] {
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 22%, transparent);
+}
+
+.week li[aria-current='date'] {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.notice,
+.setting,
+.side-card {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.notice {
+  padding: 0.9rem;
+  border: 2px solid var(--warn);
+  border-radius: 0.75rem;
+}
+
+.setting,
+.side-card {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.setting h2,
+.side-card h2 {
+  margin: 0;
+}
+
+.choices-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.plan,
+.results,
+.link-list {
+  display: grid;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.plan span {
+  color: var(--muted);
+}
+
+.plan li > span:first-child {
+  grid-column: 1 / -1;
+  font-size: 0.9rem;
+}
+
+.results li,
+.link-list li {
+  border-top: 1px solid var(--line);
+}
+
+.results li {
+  display: grid;
+  padding: 0.55rem 0;
+}
+
+.results li:has(> button) {
+  padding: 0;
+}
+
+.results span,
+.link-list span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.results button,
+.link-list a {
+  display: grid;
+  min-height: 3.4rem;
+  padding: 0.6rem 0;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  text-decoration: none;
+}
+
+.progress-page summary {
+  padding: 0.7rem 0;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.progress-page summary small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.back-button {
+  width: auto;
+  justify-self: start;
+  padding-inline: 0;
+}
+
+.weeks {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.5rem;
+  height: 10rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weeks li {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+}
+
+.weeks i {
+  align-self: end;
+  width: 100%;
+  min-height: 2px;
+  border-radius: 0.3rem 0.3rem 0 0;
+  background: var(--ok);
+}
+
+.weeks span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* Sem as setas de troca, a legenda do braço usa a linha toda. */
+.session .stepper {
+  grid-template-columns: 1fr;
+}
+
+/* Sessão */
+.session {
+  gap: 0.9rem;
+  padding-top: 0.75rem;
+  padding-bottom: 6.5rem;
+}
+
+.session h1 {
+  font-size: 1.6rem;
+}
+
+.session-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.session-head strong {
+  color: var(--text);
+}
+
+.session-head .session-clock {
+  color: var(--text);
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.session-status {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.session-go {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0.5rem;
+}
+
+.session-go-single {
+  grid-template-columns: 1fr;
+}
+
+.session-go button {
+  min-height: 4rem;
+  font-size: 1.25rem;
+}
+
+.session-bpm {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr 4.5rem;
+  align-items: center;
+  color: var(--muted);
+  text-align: center;
+}
+
+.session-bpm strong {
+  color: var(--text);
+  font-size: 2.2rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.session-now {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.session-tempo {
+  color: var(--muted);
+}
+
+.session-tempo strong {
+  color: var(--text);
+  font-size: 3.2rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.session-controls {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
+  background: var(--ground);
+  border-top: 1px solid var(--line);
+}
+
+.session-controls button {
+  min-height: 3.6rem;
+  padding: 0.3rem;
+  font-size: 1rem;
+}
+
+.sheet {
+  display: grid;
+  gap: 1rem;
+}
+
+.sheet-goal {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.facts {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+/* Tablatura */
+.tab-rows {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.tab {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tab-now {
+  fill: color-mix(in srgb, var(--warn) 30%, transparent);
+}
+
+.tab-next {
+  opacity: 0.55;
+}
+
+.tab-line {
+  stroke: #6d7b87;
+  stroke-width: 1.2;
+}
+
+.tab-bar {
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+
+.tab text {
+  fill: var(--text);
+  text-anchor: middle;
+}
+
+.tab .tab-count,
+.tab .tab-finger {
+  fill: var(--muted);
+  font-size: 15px;
+}
+
+.tab-note rect {
+  fill: var(--ground);
+}
+
+.tab-note text {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.tab .tab-link {
+  fill: var(--warn);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tab-stroke {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+
+/* Diagramas de acorde */
+.chord-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.chord-box {
+  margin: 0;
+  text-align: center;
+}
+
+.chord-box figcaption {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.chord-box svg {
+  display: block;
+  width: 100%;
+  max-width: 12rem;
+  margin: 0 auto;
+}
+
+.chord-row-now {
+  grid-template-columns: 3fr 2fr;
+  align-items: end;
+}
+
+.chord-row-now .chord-box[data-now='true'] figcaption {
+  font-size: 3.4rem;
+  line-height: 1.05;
+}
+
+.chord-row-now .chord-box[data-now='true'] svg {
+  max-width: 15rem;
+}
+
+.chord-row-now .chord-box[data-now='false'] {
+  opacity: 0.65;
+}
+
+.chord-dot circle {
+  fill: var(--text);
+}
+
+.chord-dot text {
+  fill: var(--ground);
+  font-size: 16px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.chord-ring {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.chord-open,
+.chord-base {
+  fill: var(--muted);
+  font-size: 18px;
+  text-anchor: middle;
+}
+
+.chord-base {
+  fill: var(--text);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+/* Avaliação: grande, para tocar com a guitarra no colo. */
+.ratings {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ratings h2 {
+  margin: 0;
+}
+
+.rating {
+  min-height: 5.2rem;
+  font-size: 1.6rem;
+}
+
+.rating-limpa {
+  border-color: var(--ok);
+}
+
+.rating-quase {
+  border-color: var(--warn);
+}
+
+.rating-nao-saiu {
+  border-color: var(--bad);
+}
+
+.rating[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--ground);
+}
+
+.criteria {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.criteria button {
+  text-align: left;
+  font-weight: 400;
+}
+
+.criteria button[aria-pressed='true'] {
+  border-color: var(--ok);
+}
+
+/* Afinador */
+.tuner-reading {
+  display: grid;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.tuner-note {
+  font-size: 7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tuner-advice {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.tuner-reading[data-advice='afinada'] .tuner-advice,
+.tuner-reading[data-advice='afinada'] .tuner-note {
+  color: var(--ok);
+}
+
+.tuner-scale {
+  position: relative;
+  height: 3rem;
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+.tuner-scale i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform: translateX(-50%);
+}
+
+.tuner-center {
+  left: 50%;
+  width: 8%;
+  background: color-mix(in srgb, var(--ok) 40%, transparent);
+}
+
+.tuner-needle {
+  width: 0.45rem;
+  border-radius: 0.2rem;
+  background: var(--text);
+}
+
+.tuner-sides {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+}
+
+.tuner-strings {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.4rem;
+}
+
+.tuner-strings button {
+  display: grid;
+  justify-items: center;
+  padding: 0.4rem 0;
+}
+
+.tuner-strings b {
+  font-size: 1.3rem;
+}
+
+.tuner-strings span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.tuner-strings button[aria-current='true'] {
+  border-color: var(--text);
+}
+
+/* Ajuste do atraso */
+.flash {
+  height: 5rem;
+  border-radius: 0.75rem;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.flash i {
+  display: block;
+  height: 100%;
+  background: var(--text);
+  animation: flash 0.25s ease-out forwards;
+}
+
+@keyframes flash {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Celular deitado: informações à esquerda, música à direita. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .session {
+    max-width: none;
+    padding-bottom: 5rem;
+  }
+
+  .session-controls {
+    max-width: none;
+  }
+
+  .session-controls button {
+    min-height: 2.8rem;
+  }
+
+  .session-playing {
+    grid-template-columns: 15rem 1fr;
+    align-items: start;
+    gap: 0.4rem 1rem;
+    padding-top: 0.4rem;
+  }
+
+  .session-playing > * {
+    grid-column: 1;
+  }
+
+  .session-playing > .tab-rows,
+  .session-playing > .chord-row,
+  .session-playing > .ratings,
+  .session-playing > .board {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+  }
+
+  .session-playing .tab-next {
+    display: none;
+  }
+
+  .session-playing .tab {
+    max-height: 62dvh;
+  }
+
+  .session-playing .chord-box svg {
+    max-height: 40dvh;
+  }
+
+  .session-playing .now-chord {
+    font-size: 3.4rem;
+  }
+
+  .session-playing .now-next {
+    font-size: 1.2rem;
+  }
+
+  .session-playing .fretboard:not(.fretboard-whole) svg {
+    max-height: 60dvh;
+  }
+
+  .session-playing .stepper span {
+    display: none;
+  }
+
+  .session-playing .ratings {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .session-playing .ratings h2 {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (orientation: portrait) {
+  .session-playing .fretboard:not(.fretboard-whole) svg {
+    max-height: 44dvh;
+  }
+}

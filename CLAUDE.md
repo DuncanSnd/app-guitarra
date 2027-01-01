@@ -8,14 +8,11 @@ ou documentos. Os commits usam o e-mail `noreply` do GitHub.
 
 ## Etapa atual
 
-**Etapa 2, metrônomo, timbres e backing tracks:** telas e funcionamento aprovados no primeiro teste. Os timbres
-foram considerados artificiais (sobretudo harmonia e caixa) e o rock, pouco rock. A síntese e a levada de rock
-foram refeitas e aguardam nova escuta (`docs/roteiro-etapa-2.md`). Não começar a etapa 3 sem o OK do usuário.
+**Etapa 3, prática utilizável:** pronta e publicada, aguarda o teste no celular (`docs/roteiro-etapa-3.md`). Não
+começar a etapa 4 sem o OK do usuário.
 
-Depois disso, o usuário aprovou baixar seis sons gravados, todos CC0 (`docs/fontes-de-som.md`). Eles são o padrão,
-e a síntese ficou como opção para comparar e como reserva. **Não baixar outros sem nova aprovação.**
-
-Etapa 1 aprovada: o braço e a digitação ficam como estão.
+Etapas 1 e 2 aprovadas: braço, digitação, metrônomo, backing tracks e sons ficam como estão. Os seis sons gravados
+são CC0 (`docs/fontes-de-som.md`), e a síntese é opção e reserva. **Não baixar outros sem nova aprovação.**
 
 Etapa 0 concluída no celular, com os três modos de conexão aprovados. Falta o teste do cabo USB no Windows
 (`docs/roteiro-etapa-0.md`), que só é necessário antes da etapa 5.
@@ -33,6 +30,7 @@ Etapa 0 concluída no celular, com os três modos de conexão aprovados. Falta o
 | `npm run dev` | desenvolvimento em `http://localhost:5173/app-guitarra/` |
 | `npm test` | testes de unidade (Vitest) |
 | `npm run test:browser` | testes no Chrome instalado, com microfone simulado (Playwright) |
+| `node tools/icones.mjs` | refaz os ícones PNG do app |
 | `E2E_SERVER=1` | variável para o Playwright usar um `npm run preview` já aberto. Filtrar por `guitar.spec`: `guitar` casa com a pasta |
 | `npm run build` | tipos e versão de produção em `dist/` |
 
@@ -52,7 +50,12 @@ O endereço é definitivo, porque os dados do navegador ficam presos a ele.
 - `src/play/`: telas `#metronomo` e `#backing`. `src/ui/`: controles comuns.
 - `src/theory/`: módulo puro. `notes` (grafia e intervalos), `catalog` (fórmulas), `positions` (casas e
   digitação), `layers` (escala + acorde do momento).
-- `src/fretboard/`: desenho do braço em SVG, sem regra musical. `src/explorer/`: tela inicial atual.
+- `src/fretboard/`: desenho do braço em SVG, sem regra musical. `src/explorer/`: tela `#braco`.
+- `src/practice/`: a prática. Puros: `config` (todos os números ajustáveis), `score`, `chords`, `exercises`, `units`
+  (currículo), `level` (BPM e domínio), `plan` (monta a sessão), `runner` (blocos em compassos), `calendar`.
+  Telas: `TodayPage` (inicial), `SessionPlayer`, `Summary`, `ProgressPage`.
+- `src/data/`: `records` e `backup` (puros) e `store` (IndexedDB). `src/more/`: afinador, ajustes e menu.
+- `src/pwa/`: instalação e `sw.js`, que o `vite.config.ts` completa com a lista de arquivos da versão.
 - `src/App.tsx`: rotas por `#`, porque o GitHub Pages serve um só HTML. `#prova` abre a prova de áudio.
 - `src/proof/`: página da etapa 0. `report.ts` guarda as regras de conclusão, sem interface.
 - Identificadores em inglês; comentários e interface em português.
@@ -90,11 +93,9 @@ O endereço é definitivo, porque os dados do navegador ficam presos a ele.
 - O temporizador só acorda o agendador, com 0,3 s de antecedência (2,5 s com a página escondida). Nota atrasada
   mais de 20 ms é pulada, para não sair do lugar.
 - Pausar suspende o `AudioContext`: nada se desloca ao continuar.
-- A duração vira voltas inteiras da progressão, mais contagem e um compasso final. A sessão da etapa 3 precisa
-  descontar isso para o bloco caber no tempo.
+- A duração vira voltas inteiras da progressão, mais contagem e um compasso final.
 - Gravações em `public/sons/` (Ogg Opus, 1,75 MB), geradas por `tools/preparar-sons.mjs` a partir dos originais, que
-  não são versionados. `recordings.json` é a lista. Carregam só as notas da música. A offline da etapa 3 precisa
-  guardá-las.
+  não são versionados. `recordings.json` é a lista. Carregam só as notas da música; sem internet, vêm do cache.
 - Se uma gravação não carrega, **todos** os sons viram síntese e a tela avisa: a banda não mistura os dois. Piano
   elétrico, órgão, baquetas e cliques são sempre sintetizados.
 - Cada gravação foi nivelada pelo timbre sintetizado equivalente: `CHANNEL_GAINS` e `level` valem para os dois.
@@ -104,8 +105,27 @@ O endereço é definitivo, porque os dados do navegador ficam presos a ele.
 - Cordas por modelo físico (Karplus-Strong). Na distorção, as notas são somadas **antes** de distorcer: por isso
   um som é um power chord inteiro. Ele não tem terça; uma guitarra limpa ao fundo diz se o acorde é maior ou menor.
 - As folgas de tempo são só para trás e pequenas (menos de 5 ms na bateria). Metrônomo e contagem são exatos.
-- A tela desconta só o atraso que o navegador informa. O do Bluetooth depende do ajuste manual da etapa 3.
+- A tela desconta o atraso que o navegador informa mais o ajuste manual do Bluetooth, guardado por aparelho e fora
+  do backup.
 - O som ao tocar no explorador (`tone`) continua o provisório.
+
+### Decisões da prática
+
+- Leitura, contagem, execução e pausa são compassos no relógio da banda. Nenhum `setTimeout` conduz a sessão.
+- Cada bloco acaba em execução ou volta inteira. O seguinte compensa a diferença, e a sessão fica a até 20 s do
+  pedido.
+- A resposta vale para a execução que acabou e só é gravada ao fim da pausa, para dar tempo de corrigir. Sem
+  resposta, nada é gravado. O BPM novo entra no segundo compasso da pausa.
+- O nível nunca é guardado: `levelOf` recalcula tudo a partir dos registros. Por isso importar é só unir.
+- Cada registro vai também para o `localStorage` até o banco confirmar: ao fechar a página, a gravação no IndexedDB
+  pode ser interrompida, e isso aconteceu nos testes.
+- "Quase" interrompe a sequência de limpas, mas não conta como falha.
+- O foco alterna entre duas unidades abertas. A fase 1 só abre com a fase 0 dominada.
+- O tempo de ouvido vai para os outros blocos enquanto `EAR_READY` for falso. Ligar na etapa 4.
+- O diagnóstico não gera execuções, só o melhor BPM limpo de cada habilidade. Sem resposta, "não foi possível avaliar".
+- A sessão interrompida pode ser retomada só no mesmo dia, do começo do bloco.
+- Uso sem internet: um cache, com a impressão digital de cada arquivo na chave. Versão nova só entra com o botão
+  "Atualizar", nunca no meio de uma sessão, e não baixa de novo os sons que não mudaram.
 
 ### Decisões de teoria
 
@@ -121,15 +141,10 @@ O endereço é definitivo, porque os dados do navegador ficam presos a ele.
 - O fone é com fio, ligado ao MINI-X, que recebe o som do celular por Bluetooth, inclusive na percepção.
   No modo cantar, o app toca, para e só então escuta.
 - Modo Microfone com Bluetooth: medir notas e regularidade, sem dizer se adianta ou atrasa.
-- Dados: registros imutáveis com identificador único, salvos a cada execução. Importar é unir, sem duplicar.
 - Gravações de áudio têm exportação separada do JSON.
 - Acordes, frases e exercícios em graus, cordas e ritmo; as casas são sempre calculadas.
-- Braço em duas camadas: escala e, com outro símbolo, notas do acorde fora dela (C# do A7 no blues).
 - Digitação: 5 posições (CAGED) na fase 1; 3 notas por corda a partir da fase 2; sempre identificada na tela.
-- Cada execução termina com dois compassos de pausa para a autoavaliação; sem toque, não conta.
-- Exercício em duas telas: "Preparar" (completa) e "Tocar" (só o essencial, letras grandes).
-- Bateria e baixo sintetizados primeiro; antes de baixar samples, mostrar fonte e licença.
-- Braço de 22 casas, valor ajustável.
+- Antes de baixar samples, mostrar fonte e licença.
 
 ## Etapas
 

@@ -284,9 +284,6 @@ export function ExplorerPage() {
         </select>
       </label>
 
-      <footer>
-        <a href="#prova">Abrir a prova de áudio</a>
-      </footer>
     </main>
   );
 }

@@ -1,15 +1,18 @@
 .app-nav {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  max-width: 60rem;
+  grid-template-columns: repeat(5, auto);
+  justify-content: space-between;
+  max-width: 44rem;
   margin: 0 auto;
   padding: 0 0.5rem;
   border-bottom: 1px solid var(--line);
 }
 
 .app-nav a {
-  padding: 0.7rem 0.25rem 0.55rem;
+  padding: 0.75rem 0.3rem 0.6rem;
   border-bottom: 4px solid transparent;
+  font-size: 0.9rem;
+  white-space: nowrap;
   color: var(--muted);
   font-weight: 600;
   text-align: center;
@@ -22,7 +25,7 @@
 }
 
 /* Tocando, só o essencial fica na tela. */
-body:has(.playing) .app-nav {
+body:has(.playing, .session) .app-nav {
   display: none;
 }
 

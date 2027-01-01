@@ -10,6 +10,8 @@ export interface BarPlan<E> {
   beats: number;
   /** `beat` conta a partir do início do compasso. */
   events: readonly { beat: number; event: E }[];
+  /** Velocidade a partir deste compasso. */
+  bpm?: number;
 }
 
 /** Devolve `null` quando a música acaba. */
@@ -63,6 +65,7 @@ export class Scheduler<E> {
         break;
       }
       const start = this.nextStart;
+      if (plan.bpm) this.segments.push({ beat: start, time: this.timeOf(start), secondsPerBeat: 60 / plan.bpm });
       this.bars.push({ bar: this.nextBar, start, beats: plan.beats });
       for (const { beat, event } of plan.events) this.pending.push({ beat: start + beat, event });
       this.nextBar++;

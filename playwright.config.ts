@@ -11,6 +11,7 @@ export default defineConfig({
     baseURL: 'http://localhost:4173/app-guitarra/',
     channel: 'chrome',
     viewport: { width: 412, height: 891 },
+    serviceWorkers: 'block', // só o teste de uso sem internet liga
   },
   // Com E2E_SERVER=1, usa um servidor já aberto: permite rodar grupos de testes ao mesmo tempo.
   webServer: process.env.E2E_SERVER

@@ -4,6 +4,10 @@ import { App } from './App';
 import './styles.css';
 import './explorer/explorer.css';
 import './play/play.css';
+import './practice/practice.css';
+import { setupPwa } from './pwa/install';
+
+setupPwa();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,20 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { HARMONY_TIMBRES, TIMBRES } from '../audio/instruments';
-import { STANDARD_TUNING } from '../audio/note';
 import type { Kit } from '../audio/recordings';
 import { loadState } from '../explorer/state';
-import { Fretboard } from '../fretboard/Fretboard';
 import { Legend } from '../fretboard/Legend';
-import { BEATS, createSong, cyclesFor, secondsPerCycle, songBar, songPlace, songSounds, type Song } from '../music/arrange';
+import { createSong, cyclesFor, secondsPerCycle, songBar, songPlace, songSounds, type Song } from '../music/arrange';
 import { TRACK_NAMES, TRACKS, type TimbreId } from '../music/events';
 import { findProgression, progressionChords, progressionName, progressionRoot, PROGRESSIONS } from '../music/progressions';
 import { findStyle, STYLES } from '../music/styles';
-import { findPattern, tonalityAt, tonalityName } from '../theory/catalog';
-import { buildMarkers, labelOf, rangeOf } from '../theory/layers';
-import { noteName, plainNote } from '../theory/notes';
-import { positions } from '../theory/positions';
+import { findPattern, tonalityName } from '../theory/catalog';
+import { noteName } from '../theory/notes';
 import { capitalize, Slider, Tonics } from '../ui/controls';
 import { BpmControl } from './BpmControl';
+import { ChordNow, ScaleBoard } from './JamView';
 import { load, MINUTES, parseBacking, store, type BackingState } from './settings';
 import { useBand } from './useBand';
 
@@ -24,12 +21,6 @@ const clock = (seconds: number): string => {
   const whole = Math.round(seconds);
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 };
-
-/** Longe, conta compassos; no último, conta tempos. */
-function waitText(beats: number): string {
-  if (beats > BEATS) return `${Math.ceil(beats / BEATS)} compassos`;
-  return beats === 1 ? '1 tempo' : `${beats} tempos`;
-}
 
 export function BackingPage() {
   const [state, setState] = useState<BackingState>(() => load(KEY, parseBacking));
@@ -69,50 +60,17 @@ export function BackingPage() {
   const place = playing && band.place ? songPlace(song, band.place) : null;
   const chord = chords[place?.chord ?? 0]!;
 
-  const scale = useMemo(() => tonalityAt(findPattern(state.scaleId)!, root), [state.scaleId, root]);
-  const neck = useMemo(() => ({ tuning: STANDARD_TUNING, frets }), [frets]);
-  const list = useMemo(
-    () =>
-      positions({ root, formula: scale.pattern.formula, host: scale.pattern.host, system: 'caged', neck }),
-    [root, scale, neck],
-  );
-  const position = list.find((item) => item.number === state.position) ?? list[0]!;
-  const range = rangeOf(position.notes, neck);
-  const markers = buildMarkers(root, position.notes, chord, range, neck);
-  const step = (direction: number): void => {
-    const index = list.indexOf(position);
-    change({ position: list[(index + direction + list.length) % list.length]!.number });
-  };
-
   const board = (
-    <section className="board" aria-label="Escala sugerida no braço">
-      <Fretboard
-        neck={neck}
-        range={range}
-        markers={markers}
-        hasChord
-        openName={(midi) => noteName(plainNote(midi, false), naming)}
-        labelOf={(marker) => labelOf(marker.note, marker.interval, labels, naming)}
-        describe={({ string, fret, midi }) => {
-          const marker = markers.find((item) => item.string === string && item.fret === fret);
-          return `${noteName(marker?.note ?? plainNote(midi, false), naming)}, ${6 - string}ª corda, casa ${fret}`;
-        }}
-      />
-      <div className="stepper">
-        <button type="button" aria-label="Posição anterior" onClick={() => step(-1)}>
-          ◀
-        </button>
-        <p>
-          <strong>{tonalityName(scale, naming)}</strong>
-          <span>
-            Posição {position.number} de {list.length} (CAGED, forma de {position.shape})
-          </span>
-        </p>
-        <button type="button" aria-label="Próxima posição" onClick={() => step(1)}>
-          ▶
-        </button>
-      </div>
-    </section>
+    <ScaleBoard
+      root={root}
+      scaleId={state.scaleId}
+      positionNumber={state.position}
+      chord={chord}
+      frets={frets}
+      labels={labels}
+      naming={naming}
+      onPosition={(position) => change({ position })}
+    />
   );
 
   const mixer = (
@@ -131,28 +89,14 @@ export function BackingPage() {
   );
 
   if (playing) {
-    const next = place?.next ?? null;
     return (
       <main className="play-page playing">
-        <section className="now" aria-label="Acorde atual">
-          <p className="now-chord" data-testid="acorde">
-            {band.status === 'preparando' ? '…' : tonalityName(chord, naming)}
-          </p>
-          <p className="now-next" data-testid="proximo">
-            {band.status === 'preparando' || !place
-              ? 'Preparando os sons'
-              : place.phase === 'contagem'
-                ? 'Contagem'
-                : next
-                  ? `${tonalityName(chords[next.chord]!, naming)} em ${waitText(next.beats)}`
-                  : 'Final'}
-          </p>
-          <div className="pulse" aria-hidden="true">
-            {Array.from({ length: BEATS }, (_, index) => (
-              <i key={index} data-now={place?.beat === index} />
-            ))}
-          </div>
-        </section>
+        <ChordNow
+          chords={chords}
+          place={place}
+          naming={naming}
+          waiting={band.status === 'preparando' ? 'Preparando os sons' : null}
+        />
         {board}
         <div className="transport">
           {band.status === 'pausado' ? (

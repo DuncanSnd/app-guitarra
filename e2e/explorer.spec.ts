@@ -21,7 +21,7 @@ const overflow = (page: Page): Promise<number> =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./#braco');
 });
 
 test('abre em Am pentatônica, posição 1, com o braço visível sem rolar', async ({ page }) => {
@@ -148,8 +148,10 @@ test('cabe no celular em pé e deitado e no Windows, sem erro na página', async
 });
 
 test('a prova de áudio continua acessível, com ida e volta', async ({ page }) => {
-  await page.getByRole('link', { name: 'Abrir a prova de áudio' }).click();
+  await page.getByRole('link', { name: 'Mais' }).click();
+  await page.getByRole('link', { name: /^Prova de áudio/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Prova de áudio');
-  await page.getByRole('link', { name: /Voltar ao braço/ }).click();
+  await page.getByRole('link', { name: /Voltar/ }).click();
+  await page.getByRole('link', { name: 'Braço' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('A pentatônica menor');
 });

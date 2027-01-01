@@ -53,14 +53,14 @@ export const initialBacking: BackingState = {
   position: 1,
 };
 
-const oneOf = <T,>(value: unknown, options: readonly T[], fallback: T): T =>
+export const oneOf = <T,>(value: unknown, options: readonly T[], fallback: T): T =>
   options.includes(value as T) ? (value as T) : fallback;
 const volume = (value: unknown, fallback: number): number =>
   typeof value === 'number' && value >= 0 && value <= 100 ? Math.round(value) : fallback;
 const bpm = (value: unknown, fallback: number): number =>
   typeof value === 'number' && Number.isFinite(value) ? clampBpm(value) : fallback;
 
-function readObject(text: string | null): Record<string, unknown> {
+export function readObject(text: string | null): Record<string, unknown> {
   try {
     const value: unknown = JSON.parse(text ?? '{}');
     return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};

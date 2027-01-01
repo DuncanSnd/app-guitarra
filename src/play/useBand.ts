@@ -4,6 +4,7 @@ import type { Kit } from '../audio/recordings';
 import type { BandEvent, Sound, Volumes } from '../music/events';
 import type { BarSource, Place } from '../music/scheduler';
 import { useWakeLock } from '../ui/useWakeLock';
+import { loadDelay } from './delay';
 
 export type PlayStatus = 'parado' | 'preparando' | 'tocando' | 'pausado';
 
@@ -13,10 +14,15 @@ interface StartRequest {
   sounds: readonly Sound[];
   /** Sem isso, tudo é sintetizado. */
   kit?: Kit;
+  /** A música chegou ao fim sozinha. */
+  onEnd?: () => void;
 }
 
-/** Liga uma tela à banda: um só som por vez, que para ao sair da tela. */
-export function useBand(volumes: Volumes) {
+/**
+ * Liga uma tela à banda: um só som por vez, que para ao sair da tela.
+ * `delayMs`: atraso do fone, que o navegador não informa; por padrão, o ajuste salvo.
+ */
+export function useBand(volumes: Volumes, delayMs?: number) {
   const [status, setStatus] = useState<PlayStatus>('parado');
   const [error, setError] = useState<string | null>(null);
   /** As gravações não carregaram e a síntese entrou no lugar. */
@@ -40,6 +46,10 @@ export function useBand(volumes: Volumes) {
   );
 
   useEffect(() => readyRef.current?.setVolumes(volumes), [volumes]);
+  const [savedDelay] = useState(loadDelay);
+  const delay = (delayMs ?? savedDelay) / 1000;
+  const delayRef = useRef(delay);
+  delayRef.current = delay;
   const volumesRef = useRef(volumes);
   volumesRef.current = volumes;
 
@@ -47,7 +57,7 @@ export function useBand(volumes: Volumes) {
     if (status !== 'tocando') return;
     let frame = 0;
     const read = (): void => {
-      const next = readyRef.current?.place() ?? null;
+      const next = readyRef.current?.place(delayRef.current) ?? null;
       const beat = next ? Math.floor(next.beat + 1e-6) : 0;
       setPlace((current) => {
         if (!next) return current;
@@ -67,7 +77,7 @@ export function useBand(volumes: Volumes) {
   }, []);
 
   const start = useCallback(
-    async ({ source, bpm, sounds, kit }: StartRequest): Promise<void> => {
+    async ({ source, bpm, sounds, kit, onEnd }: StartRequest): Promise<void> => {
       const order = ++orderRef.current;
       setStatus('preparando');
       setError(null);
@@ -82,7 +92,10 @@ export function useBand(volumes: Volumes) {
         const used = await band.prepare(sounds, kit);
         if (order !== orderRef.current) return; // parou ou saiu da tela enquanto preparava
         setFellBack(kit !== undefined && used !== kit);
-        await band.start(source, bpm, stop);
+        await band.start(source, bpm, () => {
+          stop();
+          onEnd?.();
+        });
         if (order !== orderRef.current) return band.stop();
         setStatus('tocando');
         void band.enrich(sounds);
@@ -111,7 +124,12 @@ export function useBand(volumes: Volumes) {
     }
   }, []);
 
+  /** Adianta o preparo de sons que virão depois, sem parar o que toca. */
+  const preload = useCallback((sounds: readonly Sound[], kit?: Kit): void => {
+    void readyRef.current?.prepare(sounds, kit).catch(() => {});
+  }, []);
+
   const setBpm = useCallback((bpm: number): void => readyRef.current?.setBpm(bpm), []);
 
-  return { status, error, fellBack, place, start, stop, pause, resume, setBpm };
+  return { status, error, fellBack, place, start, stop, pause, resume, setBpm, preload };
 }

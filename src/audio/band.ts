@@ -137,10 +137,10 @@ export class Band {
     this.session?.mixer.setVolumes(volumes);
   }
 
-  /** O que está soando agora, descontado o atraso que o navegador informa. */
-  place(): Place | null {
+  /** O que se ouve agora: desconta o atraso que o navegador informa e o do fone, em segundos. */
+  place(extraDelay = 0): Place | null {
     const latency = this.context.outputLatency || this.context.baseLatency || 0;
-    return this.session?.scheduler.place(this.context.currentTime - latency) ?? null;
+    return this.session?.scheduler.place(this.context.currentTime - latency - extraDelay) ?? null;
   }
 
   private keyOf(sound: Sound): string {
