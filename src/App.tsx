@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore, type ComponentType } from 'react';
 import { ExplorerPage } from './explorer/ExplorerPage';
+import { EarPage } from './ear/EarPage';
 import { MorePage } from './more/MorePage';
 import { SettingsPage } from './more/SettingsPage';
 import { TunerPage } from './more/TunerPage';
@@ -25,6 +26,7 @@ const TABS: readonly Screen[] = [
 ];
 /** Abertas a partir de "Mais". */
 const INNER: readonly Screen[] = [
+  { hash: '#ouvido', name: 'Ouvido', page: EarPage },
   { hash: '#afinador', name: 'Afinador', page: TunerPage },
   { hash: '#progresso', name: 'Progresso', page: ProgressPage },
   { hash: '#ajustes', name: 'Ajustes', page: SettingsPage },

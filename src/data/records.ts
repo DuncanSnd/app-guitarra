@@ -46,7 +46,25 @@ export interface JamRecord extends Base {
   score: number;
 }
 
-export type PracticeRecord = RunRecord | TimeRecord | DiagnosisRecord | JamRecord;
+/** Uma resposta no treino de ouvido. */
+export interface EarRecord extends Base {
+  type: 'ouvido';
+  step: string;
+  /** Som e formato, como `asc/5J`; ver `ear/items`. */
+  item: string;
+  /** O que foi respondido, sem o formato; `null` = "não sei". */
+  answer: string | null;
+  /** Do fim da pergunta à resposta, sem o atraso do fone; `null` se não deu para medir. */
+  ms: number | null;
+}
+
+/** Passos do treino de ouvido pulados pelo nivelamento. */
+export interface PlacementRecord extends Base {
+  type: 'nivelamento';
+  passed: string[];
+}
+
+export type PracticeRecord = RunRecord | TimeRecord | DiagnosisRecord | JamRecord | EarRecord | PlacementRecord;
 export type NewRecord = PracticeRecord extends infer R ? (R extends PracticeRecord ? Omit<R, 'id' | 'at'> : never) : never;
 
 const BLOCKS: readonly string[] = ['aquecimento', 'escala', 'tecnica', 'backing', 'ouvido', 'revisao', 'diagnostico'];
@@ -85,6 +103,19 @@ export function parseRecord(value: unknown): PracticeRecord | null {
       return isText(raw.item) && Number.isInteger(raw.score) && isNumber(raw.score, 1, 5)
         ? { ...base, type: 'autoavaliacao', item: raw.item, score: raw.score }
         : null;
+    case 'ouvido':
+      return isText(raw.step) && isText(raw.item) && (raw.answer === null || isText(raw.answer))
+        ? {
+            ...base,
+            type: 'ouvido',
+            step: raw.step,
+            item: raw.item,
+            answer: raw.answer,
+            ms: isNumber(raw.ms, 0, 600_000) ? raw.ms : null,
+          }
+        : null;
+    case 'nivelamento':
+      return Array.isArray(raw.passed) ? { ...base, type: 'nivelamento', passed: raw.passed.filter(isText) } : null;
     default:
       return null;
   }

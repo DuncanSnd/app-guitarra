@@ -1,4 +1,5 @@
 const LINKS = [
+  { href: '#ouvido', name: 'Treino de ouvido', text: 'Sem guitarra: intervalos e acordes, com nivelamento' },
   { href: '#afinador', name: 'Afinador', text: 'Pelo microfone ou por notas de referência' },
   { href: '#progresso', name: 'Progresso', text: 'Histórico, currículo e prática de um só exercício' },
   { href: '#ajustes', name: 'Ajustes', text: 'Atraso do Bluetooth, backup, meta e instalação' },

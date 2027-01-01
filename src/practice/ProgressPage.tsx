@@ -121,6 +121,7 @@ export function ProgressPage() {
             const own = records.filter((record) => dayNumber(record.at) === day);
             const exercises = [...new Set(own.flatMap((record) => (record.type === 'execucao' ? [record.exercise] : [])))];
             const jams = own.filter((record) => record.type === 'autoavaliacao');
+            const ear = own.filter((record) => record.type === 'ouvido');
             return (
               <details key={day}>
                 <summary>
@@ -152,7 +153,15 @@ export function ProgressPage() {
                       </li>
                     );
                   })}
-                  {exercises.length + jams.length === 0 && <li>Sem avaliações neste dia.</li>}
+                  {ear.length > 0 && (
+                    <li>
+                      <strong>Ouvido</strong>
+                      <span>
+                        {ear.filter((item) => item.item.split('/')[1] === item.answer).length} de {ear.length} certas
+                      </span>
+                    </li>
+                  )}
+                  {exercises.length + jams.length + ear.length === 0 && <li>Sem avaliações neste dia.</li>}
                 </ul>
               </details>
             );

@@ -62,6 +62,8 @@ function prepareBar(seconds: number, bpm: number): BarPlan<BandEvent> {
 
 /** Dois toques graves: a sessão acabou. */
 export const closingBar = (): BarPlan<BandEvent> => ({ beats: 3, events: [bell(0, 81), bell(0.4, 76), bell(0.8, 69)] });
+/** O mesmo aviso, para um bloco que não é conduzido por compassos. */
+export const openingBar = (): BarPlan<BandEvent> => ({ beats: 2, events: CHIME.map((midi, index) => bell(index * 0.4, midi)) });
 export const SIGNAL_SOUNDS: readonly Sound[] = [
   ...[...CHIME, 69].map((midi): Sound => ({ timbre: 'eletrico', midi })),
   'clique-forte',

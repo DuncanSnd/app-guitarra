@@ -8,10 +8,10 @@ ou documentos. Os commits usam o e-mail `noreply` do GitHub.
 
 ## Etapa atual
 
-**Etapa 3, prática utilizável:** pronta e publicada, aguarda o teste no celular (`docs/roteiro-etapa-3.md`). Não
-começar a etapa 4 sem o OK do usuário.
+**Etapa 4, percepção (níveis 1 a 4):** pronta e publicada, aguarda o teste no celular (`docs/roteiro-etapa-4.md`).
+Não começar a etapa 5 sem o OK do usuário.
 
-Etapas 1 e 2 aprovadas: braço, digitação, metrônomo, backing tracks e sons ficam como estão. Os seis sons gravados
+Etapas 1, 2 e 3 aprovadas: braço, digitação, metrônomo, backing tracks, sons e prática ficam como estão. Os seis sons gravados
 são CC0 (`docs/fontes-de-som.md`), e a síntese é opção e reserva. **Não baixar outros sem nova aprovação.**
 
 Etapa 0 concluída no celular, com os três modos de conexão aprovados. Falta o teste do cabo USB no Windows
@@ -54,6 +54,8 @@ O endereço é definitivo, porque os dados do navegador ficam presos a ele.
 - `src/practice/`: a prática. Puros: `config` (todos os números ajustáveis), `score`, `chords`, `exercises`, `units`
   (currículo), `level` (BPM e domínio), `plan` (monta a sessão), `runner` (blocos em compassos), `calendar`.
   Telas: `TodayPage` (inicial), `SessionPlayer`, `Summary`, `ProgressPage`.
+- `src/ear/`: treino de ouvido. Puros: `items` (formatos e trilha), `progress` (domínio e trocas), `question` (escolha,
+  notas e grafia), `placement` (nivelamento). Telas: `EarPage` (`#ouvido`) e `EarTrainer`, também usado na sessão.
 - `src/data/`: `records` e `backup` (puros) e `store` (IndexedDB). `src/more/`: afinador, ajustes e menu.
 - `src/pwa/`: instalação e `sw.js`, que o `vite.config.ts` completa com a lista de arquivos da versão.
 - `src/App.tsx`: rotas por `#`, porque o GitHub Pages serve um só HTML. `#prova` abre a prova de áudio.
@@ -121,11 +123,25 @@ O endereço é definitivo, porque os dados do navegador ficam presos a ele.
   pode ser interrompida, e isso aconteceu nos testes.
 - "Quase" interrompe a sequência de limpas, mas não conta como falha.
 - O foco alterna entre duas unidades abertas. A fase 1 só abre com a fase 0 dominada.
-- O tempo de ouvido vai para os outros blocos enquanto `EAR_READY` for falso. Ligar na etapa 4.
 - O diagnóstico não gera execuções, só o melhor BPM limpo de cada habilidade. Sem resposta, "não foi possível avaliar".
 - A sessão interrompida pode ser retomada só no mesmo dia, do começo do bloco.
 - Uso sem internet: um cache, com a impressão digital de cada arquivo na chave. Versão nova só entra com o botão
   "Atualizar", nunca no meio de uma sessão, e não baixa de novo os sons que não mudaram.
+
+### Decisões do treino de ouvido
+
+- Cada som em cada formato (`asc/5J`) tem domínio próprio: 85% das últimas 20 respostas, em 2 dias. O passo seguinte
+  abre quando todos os sons do atual estão dominados.
+- Um erro pesa contra o som perguntado **e** contra o escolhido: responder sempre "5ª" não domina a 5ª.
+- Os botões mostram só os sons já apresentados naquele formato. Timbre, registro e nota de partida mudam a cada
+  pergunta.
+- Notas de 50 a 72, perto das gravadas. As gravações estão a menos de 10 cents da nota (`e2e/ear-tuning.spec.ts`).
+- Pergunta com notas juntas não oferece "uma nota por vez": isso a transformaria em ascendente. Só na correção.
+- O ritmo é de quem responde, então o bloco usa o relógio de parede, e só ele. Depois de 30 s parado, o tempo deixa de
+  contar como prática. Na sessão, o bloco acaba sozinho.
+- O nivelamento não mostra acertos nem grava respostas, só os passos pulados, que voltam em revisão. Interrompido, não
+  pula nada.
+- Simulação: 25 perguntas por dia e 90 a 95% de acerto levam de 65 a 79 dias nos quatro níveis.
 
 ### Decisões de teoria
 

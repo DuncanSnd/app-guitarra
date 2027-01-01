@@ -6,10 +6,10 @@ import { findProgression } from '../music/progressions';
 import { Scheduler } from '../music/scheduler';
 import { findStyle } from '../music/styles';
 import { countsAsPracticed, dayDate, dayNumber, weekOf, weekStart } from './calendar';
-import { MINUTE_OPTIONS, REVIEW_DAYS } from './config';
+import { MINUTE_OPTIONS, REVIEW_DAYS, SESSION_TABLE } from './config';
 import { EXERCISES, findExercise } from './exercises';
 import { levelOf } from './level';
-import { allLevels, blockMinutes, buildSession, chooseFocus, diagnosisPlan, openUnits, unitExercises, validPlan, type SessionPlan } from './plan';
+import { allLevels, buildSession, chooseFocus, diagnosisPlan, openUnits, unitExercises, validPlan, type SessionPlan } from './plan';
 import { parsePreferences, parseProgress } from './prefs';
 import { budgetFor, ExerciseBlock, fits, nextDiagnosisTempo, prepareSeconds, SongBlock, type Block } from './runner';
 import { UNITS } from './units';
@@ -112,8 +112,9 @@ describe('foco e sessão', () => {
   test.each(MINUTE_OPTIONS)('a sessão de %i minutos soma o tempo pedido, com um só foco', (minutes) => {
     const plan = session([], minutes);
     expect(plan.items.reduce((sum, item) => sum + item.seconds, 0)).toBe(minutes * 60);
-    expect(Object.values(blockMinutes(minutes)).reduce((sum, item) => sum + item, 0)).toBe(minutes);
-    expect(blockMinutes(minutes).ouvido).toBe(0);
+    expect(Object.values(SESSION_TABLE[minutes]).reduce((sum, item) => sum + item, 0)).toBe(minutes);
+    const ear = plan.items.filter((item) => item.block === 'ouvido');
+    expect(ear.map((item) => item.seconds / 60)).toEqual(minutes < 15 ? [] : [SESSION_TABLE[minutes].ouvido]);
     expect(validPlan(plan)).toBe(true);
     const unit = UNITS.find((item) => item.id === plan.unit)!;
     for (const item of plan.items) {
@@ -147,6 +148,14 @@ describe('foco e sessão', () => {
     const recent = play('t-abertos-sol', ['limpa'], mastered, START + 1000);
     expect(review(session(recent, 10, START))).toBe('t-abertos-sol');
     expect(review(session(recent, 10, START + DAY_MS))).toBe('t-palhetada');
+  });
+
+  test('treino avulso de ouvido não muda a sessão de guitarra', () => {
+    const only: PracticeRecord[] = [
+      { id: 'o1', type: 'ouvido', at: START, session: 'o', step: 'direcao', item: 'direcao/sobe', answer: 'sobe', ms: 900 },
+      { id: 'o2', type: 'tempo', at: START, session: 'o', block: 'ouvido', item: 'ouvido', seconds: 60 },
+    ];
+    expect(session(only, 15)).toEqual(session([], 15));
   });
 
   test('exercícios do bloco se alternam de um dia para o outro', () => {
@@ -201,6 +210,7 @@ describe('condução dos blocos', () => {
       let total = 0;
       let planned = 0;
       for (const item of plan.items) {
+        if (item.block === 'ouvido') continue; // conduzido pelas respostas, não por compassos
         const block = blockFor(item, total - planned);
         const real = duration(block);
         expect(block.planned()).toBeCloseTo(real, 3);
@@ -208,7 +218,7 @@ describe('condução dos blocos', () => {
         planned += item.seconds;
       }
       // O último bloco fecha uma volta inteira da música: daí a folga.
-      expect(Math.abs(total - minutes * 60), `${unit.id}: ${total.toFixed(0)} s`).toBeLessThanOrEqual(20);
+      expect(Math.abs(total - (minutes - SESSION_TABLE[minutes].ouvido) * 60), `${unit.id}: ${total.toFixed(0)} s`).toBeLessThanOrEqual(20);
     }
   });
 

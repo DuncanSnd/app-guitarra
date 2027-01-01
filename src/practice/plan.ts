@@ -3,8 +3,6 @@
 import type { PracticeRecord } from '../data/records';
 import { dayNumber } from './calendar';
 import {
-  EAR_READY,
-  EAR_SUBSTITUTES,
   OPEN_UNITS,
   SESSION_TABLE,
   SPLIT_MINUTES,
@@ -18,7 +16,7 @@ import { UNITS, type Jam, type Unit } from './units';
 export interface PlanItem {
   block: BlockKind | 'diagnostico';
   seconds: number;
-  /** Um dos dois é `null`. */
+  /** Um dos dois é `null`; no bloco de ouvido, os dois. */
   exercise: string | null;
   jam: Jam | null;
 }
@@ -97,15 +95,8 @@ function pickReview(used: readonly string[], levels: Levels, today: number): str
   return recent[0]?.id ?? used[0]!;
 }
 
-/** Minutos de cada bloco, com o tempo do ouvido repartido enquanto ele não existe. */
-export function blockMinutes(minutes: Minutes): Record<BlockKind, number> {
-  const table = { ...SESSION_TABLE[minutes] };
-  if (EAR_READY) return table;
-  for (let index = 0; table.ouvido > 0; index++, table.ouvido--) {
-    table[EAR_SUBSTITUTES[index % EAR_SUBSTITUTES.length]!]++;
-  }
-  return table;
-}
+const isEar = (record: PracticeRecord): boolean =>
+  record.type === 'ouvido' || record.type === 'nivelamento' || (record.type === 'tempo' && record.block === 'ouvido');
 
 interface PlanRequest {
   id: string;
@@ -117,8 +108,9 @@ interface PlanRequest {
 }
 
 export function buildSession({ id, minutes, unit, records, levels, now }: PlanRequest): SessionPlan {
-  const table = blockMinutes(minutes);
-  const turn = new Set(records.map((record) => record.session)).size;
+  const table = SESSION_TABLE[minutes];
+  // Só sessões com guitarra: o treino avulso de ouvido não muda o revezamento.
+  const turn = new Set(records.filter((record) => !isEar(record)).map((record) => record.session)).size;
   const split = (block: BlockKind): number => (table[block] >= SPLIT_MINUTES ? 2 : 1);
   const exercises = (block: BlockKind, ids: readonly string[]): PlanItem[] =>
     table[block] === 0
@@ -139,6 +131,7 @@ export function buildSession({ id, minutes, unit, records, levels, now }: PlanRe
       ...exercises('escala', scales),
       ...exercises('tecnica', techniques),
       ...jams.map((jam) => ({ block: 'backing' as const, seconds: (table.backing * 60) / jams.length, exercise: null, jam })),
+      ...(table.ouvido > 0 ? [{ block: 'ouvido' as const, seconds: table.ouvido * 60, exercise: null, jam: null }] : []),
       ...exercises('revisao', [review]),
     ],
   };
@@ -169,5 +162,5 @@ export const singlePlan = (id: string, exercise: Exercise, minutes: number): Ses
 
 /** Confere um plano guardado: exercícios podem mudar entre versões do app. */
 export function validPlan(plan: SessionPlan): boolean {
-  return plan.items.length > 0 && plan.items.every((item) => item.jam !== null || (item.exercise !== null && findExercise(item.exercise) !== undefined));
+  return plan.items.length > 0 && plan.items.every((item) => item.block === 'ouvido' || item.jam !== null || (item.exercise !== null && findExercise(item.exercise) !== undefined));
 }

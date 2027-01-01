@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { record, useRecords } from '../data/store';
 import type { DiagnosisRecord } from '../data/records';
+import { EarScore } from '../ear/EarPage';
 import { daysSinceStart, minutesText } from './calendar';
 import { EASY_DAYS } from './config';
 import { findExercise, SKILLS } from './exercises';
@@ -89,6 +90,8 @@ export function Summary({ plan, onClose }: SummaryProps) {
           </ul>
         </section>
       )}
+
+      <EarScore session={plan.id} />
 
       {jam && (
         <section className="criteria" aria-label="Autoavaliação">

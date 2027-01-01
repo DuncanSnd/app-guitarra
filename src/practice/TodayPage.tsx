@@ -4,9 +4,10 @@ import { useMemo, useState } from 'react';
 import { askToPersist, useRecords } from '../data/store';
 import { findProgression, progressionName } from '../music/progressions';
 import { Choice } from '../ui/controls';
+import { currentStep, earProgress } from '../ear/progress';
 import { UpdateNotice } from '../pwa/UpdateNotice';
 import { dayDate, daysSinceStart, minutesText, secondsByDay, weekOf } from './calendar';
-import { BACKUP_REMINDER_DAYS, DAY, EAR_READY, EASY_DAYS, MINUTE_OPTIONS, SESSION_TABLE, type Minutes } from './config';
+import { BACKUP_REMINDER_DAYS, DAY, EASY_DAYS, MINUTE_OPTIONS, type Minutes } from './config';
 import { findExercise } from './exercises';
 import { allLevels, buildSession, chooseFocus, diagnosisPlan, focusReason, unitDone, type PlanItem, type SessionPlan } from './plan';
 import { changePreferences, clearProgress, loadPreferences, loadProgress } from './prefs';
@@ -18,7 +19,8 @@ const MINUTE_CHOICES = MINUTE_OPTIONS.map((value) => [String(value), String(valu
 
 const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' });
 
-function itemName(item: PlanItem): string {
+function itemName(item: PlanItem, earStep: string): string {
+  if (item.block === 'ouvido') return earStep;
   if (item.exercise) return findExercise(item.exercise)!.name;
   const progression = findProgression(item.jam!.progressionId)!;
   return `${item.jam!.mode === 'base' ? 'Acompanhar' : 'Improvisar em'} ${progressionName(progression, progression.tonic)}`;
@@ -69,6 +71,7 @@ export function TodayPage() {
     );
   }
 
+  const earStep = currentStep(earProgress(records))?.name ?? 'Revisão geral';
   const week = weekOf(records, now);
   const practiced = week.filter((day) => day.practiced).length;
   const todaySeconds = week.find((day) => day.today)!.seconds;
@@ -152,14 +155,11 @@ export function TodayPage() {
           {plan.items.map((item, index) => (
             <li key={index}>
               <span>{BLOCK_NAMES[item.block]}</span>
-              <strong>{itemName(item)}</strong>
+              <strong>{itemName(item, earStep)}</strong>
               <span>{lengthText(item.seconds)}</span>
             </li>
           ))}
         </ol>
-        {!EAR_READY && SESSION_TABLE[minutes].ouvido > 0 && (
-          <p className="hint">O treino de ouvido chega na próxima etapa. Até lá, o tempo dele vai para os outros blocos.</p>
-        )}
       </section>
 
       <label className="field">
@@ -178,6 +178,14 @@ export function TodayPage() {
           ))}
         </select>
       </label>
+
+      <section className="side-card">
+        <h2>Ouvido</h2>
+        <p className="hint">Sem guitarra, só com o fone, de 3 a 10 minutos. Próximo passo: {earStep.charAt(0).toLowerCase() + earStep.slice(1)}.</p>
+        <a className="link-button" href="#ouvido">
+          Treinar só o ouvido
+        </a>
+      </section>
 
       <section className="side-card">
         <h2>Diagnóstico</h2>

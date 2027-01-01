@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { currentRecords, record } from '../data/store';
 import { RATINGS, type Rating } from '../data/records';
+import { EAR_VOLUMES } from '../ear/EarPage';
+import { EarTrainer } from '../ear/EarTrainer';
+import { relatedTo } from '../ear/items';
 import { loadState } from '../explorer/state';
 import { createSong, songSounds, type Song } from '../music/arrange';
 import type { Volumes } from '../music/events';
@@ -82,10 +85,14 @@ export function SessionPlayer({ plan, startAt, onExit }: SessionPlayerProps) {
   const [rating, setRating] = useState<Rating | null>(null);
   const [bpm, setBpm] = useState(0);
   const [finished, setFinished] = useState(false);
+  /** Bloco de ouvido: quem conduz é o treino, não a banda. */
+  const [ear, setEar] = useState<{ item: PlanItem; seconds: number } | null>(null);
+  const [earLeft, setEarLeft] = useState(0);
+  const isEar = ear !== null;
   const isJam = running?.item.jam != null;
   const volumes = useMemo<Volumes>(
-    () => (isJam ? backing.volumes : { ...backing.volumes, metronomo: Math.max(20, clickVolume) }),
-    [isJam, backing, clickVolume],
+    () => (isEar ? EAR_VOLUMES : isJam ? backing.volumes : { ...backing.volumes, metronomo: Math.max(20, clickVolume) }),
+    [isEar, isJam, backing, clickVolume],
   );
   const band = useBand(volumes);
 
@@ -175,6 +182,7 @@ export function SessionPlayer({ plan, startAt, onExit }: SessionPlayerProps) {
     }
     runningRef.current = null;
     setRunning(null);
+    setEar(null);
     setFinished(true);
     window.scrollTo(0, 0);
   };
@@ -194,6 +202,14 @@ export function SessionPlayer({ plan, startAt, onExit }: SessionPlayerProps) {
     saveProgress(plan, at);
     window.scrollTo(0, 0);
     const budget = budgetFor(item.seconds, driftRef.current) - used;
+    setEar(null);
+    if (item.block === 'ouvido') {
+      band.stop();
+      runningRef.current = null;
+      setRunning(null);
+      setEarLeft(budget);
+      return setEar({ item, seconds: budget });
+    }
     const onEnd = (): void => {
       driftRef.current += used + runningRef.current!.block.planned() - item.seconds;
       begin(at + 1);
@@ -285,6 +301,41 @@ export function SessionPlayer({ plan, startAt, onExit }: SessionPlayerProps) {
   }, [pausedRun, closeAnswer]);
 
   if (finished) return <Summary plan={plan} onClose={onExit} />;
+  if (ear) {
+    return (
+      <main className="play-page session" data-block="ouvido">
+        <BlockHead name={BLOCK_NAMES.ouvido} index={index} total={plan.items.length} left={earLeft} />
+        <EarTrainer
+          key={index}
+          session={plan.id}
+          band={band}
+          naming={naming}
+          seconds={ear.seconds}
+          related={relatedTo(plan.unit)}
+          automatic
+          onLeft={setEarLeft}
+          onEnd={(elapsed) => {
+            driftRef.current += elapsed - ear.item.seconds;
+            begin(index + 1);
+          }}
+        />
+        <div className="session-controls session-controls-two">
+          <button type="button" onClick={() => begin(index + 1)}>
+            Pular
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              band.stop();
+              finish();
+            }}
+          >
+            Encerrar
+          </button>
+        </div>
+      </main>
+    );
+  }
   if (!running || !block) return <main className="play-page session" />;
   const { item, exercise } = running;
 
@@ -332,19 +383,7 @@ export function SessionPlayer({ plan, startAt, onExit }: SessionPlayerProps) {
 
   return (
     <main className={`play-page session ${showSheet ? '' : 'session-playing'}`} data-block={item.block}>
-      <header className="session-head">
-        <p>
-          <strong>{BLOCK_NAMES[item.block]}</strong>{' '}
-          {plan.items.length > 1 && (
-            <span>
-              {index + 1} de {plan.items.length}
-            </span>
-          )}
-        </p>
-        <p className="session-clock" aria-label="Tempo que falta neste bloco" data-testid="resta">
-          {clock(remaining)}
-        </p>
-      </header>
+      <BlockHead name={BLOCK_NAMES[item.block]} index={index} total={plan.items.length} left={remaining} />
 
       {showSheet ? (
         <>
@@ -442,6 +481,24 @@ export function SessionPlayer({ plan, startAt, onExit }: SessionPlayerProps) {
       )}
       {band.fellBack && <p role="status">Os sons gravados não carregaram. Tocando com os sintetizados.</p>}
     </main>
+  );
+}
+
+function BlockHead({ name, index, total, left }: { name: string; index: number; total: number; left: number }) {
+  return (
+    <header className="session-head">
+      <p>
+        <strong>{name}</strong>{' '}
+        {total > 1 && (
+          <span>
+            {index + 1} de {total}
+          </span>
+        )}
+      </p>
+      <p className="session-clock" aria-label="Tempo que falta neste bloco" data-testid="resta">
+        {clock(left)}
+      </p>
+    </header>
   );
 }
 
