@@ -9,7 +9,7 @@ e backup. Há também explorador do braço, metrônomo e backing tracks geradas 
 
 - Página: https://duncansnd.github.io/app-guitarra/
 - Roteiros de teste: [etapa 0](docs/roteiro-etapa-0.md), [etapa 1](docs/roteiro-etapa-1.md),
-  [etapa 2](docs/roteiro-etapa-2.md), [etapa 3](docs/roteiro-etapa-3.md) e [etapa 4](docs/roteiro-etapa-4.md)
+  [etapa 2](docs/roteiro-etapa-2.md), [etapa 3](docs/roteiro-etapa-3.md), [etapa 4](docs/roteiro-etapa-4.md) e [afinador](docs/roteiro-afinador.md)
 
 ```
 npm install

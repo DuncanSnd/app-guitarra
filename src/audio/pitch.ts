@@ -23,7 +23,7 @@ export interface PitchOptions {
 }
 
 export const DEFAULT_PITCH_OPTIONS: PitchOptions = {
-  minFrequency: 70,
+  minFrequency: 62, // D grave com referência 420 Hz, ainda frouxo; acima do zumbido de 60 Hz da rede
   maxFrequency: 1500,
   minClarity: 0.8,
   minRms: 0.0005, // cerca de -66 dBFS

@@ -6,6 +6,7 @@ import './explorer/explorer.css';
 import './play/play.css';
 import './practice/practice.css';
 import './ear/ear.css';
+import './more/tuner.css';
 import { setupPwa } from './pwa/install';
 
 setupPwa();

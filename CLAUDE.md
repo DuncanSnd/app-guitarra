@@ -9,7 +9,8 @@ ou documentos. Os commits usam o e-mail `noreply` do GitHub.
 ## Etapa atual
 
 **Etapa 4, percepção (níveis 1 a 4):** pronta e publicada, aguarda o teste no celular (`docs/roteiro-etapa-4.md`).
-Não começar a etapa 5 sem o OK do usuário.
+Não começar a etapa 5 sem o OK do usuário. O afinador foi ampliado a pedido, entre etapas, e também aguarda o teste no
+celular (`docs/roteiro-afinador.md`).
 
 Etapas 1, 2 e 3 aprovadas: braço, digitação, metrônomo, backing tracks, sons e prática ficam como estão. Os seis sons gravados
 são CC0 (`docs/fontes-de-som.md`), e a síntese é opção e reserva. **Não baixar outros sem nova aprovação.**
@@ -142,6 +143,18 @@ O endereço é definitivo, porque os dados do navegador ficam presos a ele.
 - O nivelamento não mostra acertos nem grava respostas, só os passos pulados, que voltam em revisão. Interrompido, não
   pula nada.
 - Simulação: 25 perguntas por dia e 90 a 95% de acerto levam de 65 a 79 dias nos quatro níveis.
+
+### Decisões do afinador
+
+- `src/audio/tuner` (afinações, leitura, cores) e `src/audio/inputs` (tipo de cada entrada) são puros. Referência de 420 a
+  450 Hz, afinação e entrada ficam no aparelho (`afinador-v1`), fora do backup, e valem só para o afinador.
+- Com a corda escolhida à mão, só ela é medida: ao mudar de afinação, a corda mais próxima pode ser a errada. A mais de
+  350 cents, o app não manda apertar, para não arrebentar a corda.
+- Verde até 4 cents, amarelo em 14, laranja em 28, vermelho a partir de 50. A cor nunca é o único sinal: há seta e texto.
+- O detector lê a partir de 62 Hz: cobre o D grave em 420 Hz e fica acima do zumbido de 60 Hz da rede.
+- O tipo da entrada vem do nome que o sistema dá. Nome desconhecido aparece em "Outras entradas", sem palpite. O medidor
+  de sinal existe para conferir se o cabo é mesmo o cabo.
+- O MINI-X não tem microfone Bluetooth: só recebe som.
 
 ### Decisões de teoria
 

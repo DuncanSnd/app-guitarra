@@ -1,0 +1,185 @@
+/* O fundo inteiro muda de cor com a distância até a nota. */
+.tuner::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--tuner-ground, var(--ground));
+  transition: background-color 0.25s linear;
+}
+
+/* Sobre a cor, os cinzas perderiam contraste. */
+body:has(.tuner[data-shade]) {
+  --muted: #e3eaee;
+  --line: rgb(255 255 255 / 45%);
+  --surface: rgb(0 0 0 / 35%);
+  --bad: #ffd9d3;
+}
+
+.tuner-reading {
+  display: grid;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.tuner-main {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr 4.5rem;
+  align-items: center;
+}
+
+.tuner-note {
+  font-size: 7rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tuner-arrow {
+  width: 100%;
+  height: 6.5rem;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.tuner-arrow[data-on='true'] {
+  fill: var(--text);
+  stroke: var(--text);
+}
+
+.tuner-advice {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.tuner-scale {
+  position: relative;
+  height: 3rem;
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+.tuner-scale i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform: translateX(-50%);
+}
+
+.tuner-center {
+  left: 50%;
+  width: 8%;
+  background: var(--tuner-accent, var(--line));
+  transition: background-color 0.25s linear;
+}
+
+.tuner-needle {
+  width: 0.45rem;
+  border-radius: 0.2rem;
+  background: var(--text);
+  box-shadow: 0 0 0 2px #000;
+}
+
+.tuner-detail {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tuner section > .tuner-strings + * {
+  margin-top: 0.5rem;
+}
+
+.tuner-strings {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.4rem;
+}
+
+.tuner-strings button {
+  display: grid;
+  justify-items: center;
+  padding: 0.4rem 0;
+}
+
+.tuner-strings b {
+  font-size: 1.3rem;
+}
+
+.tuner-strings span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.tuner-strings button[aria-current='true'] {
+  border-color: var(--text);
+}
+
+.tuner-strings button[aria-pressed='true'] {
+  border-color: var(--text);
+  background: var(--text);
+  color: #10151a;
+}
+
+.tuner-strings button[aria-pressed='true'] span {
+  color: inherit;
+}
+
+.tuner-input {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.tuner-signal {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.tuner-level {
+  height: 0.6rem;
+  border-radius: 0.3rem;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.tuner-level i {
+  display: block;
+  height: 100%;
+  background: var(--text);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.tuner-reference {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr 4.5rem;
+  align-items: center;
+  text-align: center;
+}
+
+.tuner-reference button {
+  font-size: 1.5rem;
+}
+
+.tuner-reference output {
+  font-size: 1.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .tuner:has(.tuner-reading) h1 {
+    display: none;
+  }
+
+  .tuner-reading {
+    grid-template-columns: 1.1fr 1fr;
+    column-gap: 1.5rem;
+    align-items: center;
+  }
+
+  .tuner-main {
+    grid-row: 1 / 4;
+  }
+}
